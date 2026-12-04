@@ -1803,3 +1803,20 @@ html.masc-stage .masc-say { display: none; }
   .l3steps.open li > span { grid-row: span 2; }
   .l3steps.open li > p { grid-column: 2; font-weight: 500; color: #cfcfcf; }
 }
+/* "Prices from €1" opens a short honest price list, so €1 does not promise every task for €1 */
+.hero__prices { display: inline-block; position: relative; vertical-align: middle; margin-left: 0.5rem; }
+.hero__prices > summary { list-style: none; cursor: pointer; gap: 0.3rem; margin: 0; -webkit-tap-highlight-color: transparent; }
+.hero__prices > summary::-webkit-details-marker { display: none; }
+.hero__prices > summary .ico { width: 1em; height: 1em; transition: transform 0.2s ease; }
+.hero__prices[open] > summary .ico { transform: rotate(180deg); }
+.hero__prices > summary:hover, .hero__prices > summary:focus-visible { background: rgba(216, 255, 0, 0.12); outline: none; }
+.hero__plist { position: absolute; z-index: 30; top: calc(100% + 0.5rem); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(22rem, 90vw); padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: rgba(14, 14, 14, 0.97); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6); text-align: left; text-shadow: none; font-family: var(--f-body); font-size: 0.9rem; font-weight: 500; line-height: 1.35; color: #e4e4e4; letter-spacing: 0; }
+.hero__plist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.hero__plist li { padding-left: 1rem; position: relative; }
+.hero__plist li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent); }
+.hero__plist small { display: block; margin-top: 0.6rem; color: var(--muted); font-size: 0.8rem; }
+@media (max-width: 760px) {
+  .hero__prices { display: table; margin: 0.45rem auto 0; }
+  .hero__prices > summary.hero__chip { margin: 0; display: inline-flex; }
+}
+.hero > .wrap:has(.hero__prices[open]) { position: relative; z-index: 40; }
