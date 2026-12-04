@@ -1918,3 +1918,7 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 .wk--app:hover .wk__media, .wk--app:focus-visible .wk__media { box-shadow: 0 0 0 2px var(--accent); }
 @media (max-width: 760px) { .wapp { height: 18rem; } .wk--slot .wapp__a { top: 58%; } .wk--slot .wapp__b { top: 55%; } .wk--inv .wapp__b { top: 48%; } .wk--inv .wapp__a { top: 56%; } .wapp__t b { font-size: 1.3rem; } .wapp__n em { font-size: 2.2rem; } }
 @media (prefers-reduced-motion: reduce) { .wapp img { transition: none; } }
+
+/* before/after phone: a plain sentence on top of each half explains the screen */
+#ph .scr__cap { margin: 0 0 0.15rem; font-size: max(15px, 0.95rem); font-weight: 600; line-height: 1.35; color: #f2f2ee; text-wrap: pretty; }
+#ph .scr--a .scr__cap { color: #e9ffb0; }
