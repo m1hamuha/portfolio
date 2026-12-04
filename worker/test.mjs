@@ -72,7 +72,7 @@ let E = venv();
 r = await vcall(E); let id1 = r.headers.get("X-Call-Id");
 const sentSession = JSON.parse(seen.init.body.get("session"));
 ok(r.status === 201 && id1 === "rtc_1" && (await r.text()) === "v=0 answer" && seen.init.headers.Authorization === "Bearer sk-secret", "call opened by the Worker with the real key; page gets only the SDP answer and call id");
-ok(sentSession.model === "gpt-realtime-mini" && sentSession.tools[0].name === "show_solution" && /Russian/.test(sentSession.instructions), "voice session carries model, tool and spoken prompt");
+ok(sentSession.model === "gpt-realtime-2.1-mini" && sentSession.tools[0].name === "show_solution" && /Russian/.test(sentSession.instructions), "voice session carries model, tool and spoken prompt");
 ok(E._f.alarms.get("v4:2.2.2.2") === clock + 420000, "server alarm set at 7 minutes");
 clock += 420000; await E._f.fire("v4:2.2.2.2");
 ok(hung.includes("rtc_1"), "the Worker hangs up at 7 minutes even if the page does nothing");

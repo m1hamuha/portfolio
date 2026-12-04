@@ -66,7 +66,7 @@ the page) and keeps the limits in a Durable Object (`VoiceGuard`, created by `wr
   40 seconds before that the character says goodbye and points to the request button;
 - one call at a time per visitor; after a call that ran to the limit, a 10-minute pause;
 - at most 3 calls an hour and 15 talk minutes a day per visitor (per IPv4 address or IPv6 /64);
-- all visitors together: 240 minutes a day, a hard cap on spending;
+- all visitors together: 90 minutes a day, a hard cap on spending (gpt-realtime-2.1-mini costs roughly $0.02-0.05 a minute, so about $2-5 a day at most);
 - a call also ends after 45 seconds of silence.
 
 Change any of them with `CALL_MAX_SEC`, `CALLS_PER_HOUR`, `MINUTES_PER_DAY`, `COOLDOWN_SEC`, `DAILY_MINUTES` in

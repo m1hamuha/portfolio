@@ -71,9 +71,9 @@ export const VOICE_TOOLS = [{
     draft: { type: ["string", "null"], description: "message from the visitor to Mikhail, first person, when nothing in the catalog fits" },
   }, required: ["niche", "service", "draft"] },
 }];
-const RT_MODEL = "gpt-realtime-mini", RT_VOICE = "marin";
+const RT_MODEL = "gpt-realtime-2.1-mini", RT_VOICE = "marin";
 /* limits for live voice; each can be changed with a var of the same name in wrangler.toml */
-const LIMITS = { CALL_MAX_SEC: 420, CALLS_PER_HOUR: 3, MINUTES_PER_DAY: 15, COOLDOWN_SEC: 600, DAILY_MINUTES: 240 };
+const LIMITS = { CALL_MAX_SEC: 420, CALLS_PER_HOUR: 3, MINUTES_PER_DAY: 15, COOLDOWN_SEC: 600, DAILY_MINUTES: 90 };
 const lim = (env, k) => { const v = Number(env && env[k]); return v > 0 ? v : LIMITS[k]; };
 
 /* one visitor = one IPv4 address, or one /64 for IPv6 (a home network gets a whole /64, so rotating inside it does not help) */
