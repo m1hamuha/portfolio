@@ -1246,6 +1246,8 @@
     back.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); close(); });
     function open() { box.hidden = false; back.hidden = false; fab.setAttribute("aria-expanded", "true"); fab.classList.add("on"); if (!answered) chips(); if (innerWidth > 760) setTimeout(function () { inp.focus(); }, 50); }
     window.addEventListener("vf:lang", function () {
+      /* a live call follows the site language too */
+      if (rt && rt.dc && rt.dc.readyState === "open") rt.dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: "The visitor switched the site language to " + ({ en: "English", de: "German", uk: "Ukrainian", ru: "Russian" }[lang] || "English") + ". Speak only this language from now on." }] } }));
       $$("*", log).forEach(function (el) { if (el._re) el._re(); });
       if ($(".bot__chips", log)) chips();
     });
