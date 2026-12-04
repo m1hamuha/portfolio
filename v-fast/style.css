@@ -1822,3 +1822,72 @@ html.masc-stage .masc-say { display: none; }
 .hero > .wrap:has(.hero__prices[open]) { position: relative; z-index: 40; }
 /* phones 381-760px: the nav fit only in RU/UA; "Write to me" / "Schreib mir" stuck out of the bar at 390-430px */
 @media (min-width: 381px) and (max-width: 760px) { .nav__bar { gap: 0.45rem; padding-left: 0.7rem; } .nav .btn { padding-inline: 0.75rem; } }
+
+/* ---------- #/works: examples of my work ---------- */
+.works .wrap { max-width: 84rem; }
+.works__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1.5rem; margin: 0.6rem 0 clamp(1.2rem, 2.5vw, 2rem); }
+.works__head .svc__h { margin: 0; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1; }
+.works__note { color: var(--muted); font-size: 0.95rem; max-width: 26rem; }
+.works__grid { --h: clamp(26rem, 64vh, 38rem); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+.wk--cmp { grid-column: span 5; } .wk--reel { grid-column: span 3; } .wk--ads { grid-column: span 4; }
+.wk { position: relative; display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; margin: 0; color: inherit; text-decoration: none; }
+.wk__media { position: relative; display: block; overflow: hidden; border-radius: var(--r-lg); background: #111; border: 1px solid var(--line); }
+.wk--cmp .wk__media, .wk--reel .wk__media, .wk--ads .wk__media { height: var(--h); }
+.wk figcaption, .wk__cap { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; padding: 0 0.3rem; font-size: 0.95rem; }
+.wk figcaption b, .wk__cap b { font-family: var(--f-display); font-weight: 700; font-size: 1.1rem; color: var(--ink); }
+.wk figcaption a { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.wk figcaption a .ico { transition: transform 0.25s var(--ease); }
+.wk figcaption a:hover .ico, .wk figcaption a:focus-visible .ico { transform: translateX(4px); }
+
+/* before / after */
+.wcmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wcmp__b { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.wcmp__line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+.wcmp__line span { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 3rem; height: 3rem; margin: -1.5rem 0 0 -1.5rem; border-radius: 50%; background: var(--accent); color: #000; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+.wcmp__lbl { position: absolute; top: 1rem; padding: 0.3rem 0.75rem; border-radius: var(--r-full); background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.8rem; font-weight: 700; backdrop-filter: blur(6px); pointer-events: none; }
+.wcmp__lbl--b { left: 1rem; } .wcmp__lbl--a { right: 1rem; background: var(--accent); color: #000; }
+.wcmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.wcmp:has(input:focus-visible) .wcmp__line span { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* videos */
+.wk--reel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.wk__bars { position: absolute; left: 0.9rem; right: 0.9rem; top: 0.9rem; display: flex; gap: 0.3rem; pointer-events: none; }
+.wk__bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); }
+.wk__bars i.on, .wk__bars i.done { background: #fff; }
+
+/* ad pictures */
+.wads { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; padding: 6px; background: #0c0c0c; }
+.wads__s { position: relative; overflow: hidden; border-radius: calc(var(--r-lg) - 8px); }
+.wads__s img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 0.7s ease, transform 1.2s var(--ease); }
+.wads__s img.on { opacity: 1; transform: none; }
+
+/* live demos */
+.wk--app { grid-column: span 4; }
+.wapp { aspect-ratio: 16 / 10.6; background: #0d0d0d; }
+.wapp__bar { position: absolute; left: 0; right: 0; top: 0; height: 1.6rem; display: flex; align-items: center; gap: 0.3rem; padding-left: 0.8rem; background: #1b1b1b; border-bottom: 1px solid var(--line); z-index: 1; }
+.wapp__bar i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #3d3d3d; }
+.wapp img { position: absolute; left: 0; right: 0; top: 1.6rem; width: 100%; height: calc(100% - 1.6rem); object-fit: cover; object-position: top; transition: transform 0.5s var(--ease); }
+.wk--app:hover .wapp img, .wk--app:focus-visible .wapp img { transform: scale(1.03); }
+.wk--app:hover .wk__media, .wk--app:focus-visible .wk__media { border-color: var(--accent); }
+.wk--app { transition: transform 0.25s var(--ease); }
+.wk--app:hover { transform: translateY(-2px); }
+.wk__cap { flex-direction: column; align-items: flex-start; gap: 0.15rem; color: #cfcfcf; }
+.wk__cap em { font-style: normal; color: var(--accent); font-weight: 600; margin-top: 0.2rem; }
+.wk__cap em::after { content: " ↗"; }
+
+@media (max-width: 1099px) {
+  .works__grid { --h: clamp(22rem, 52vh, 30rem); grid-template-columns: 1fr 1fr; }
+  .wk--reel, .wk--ads { grid-column: span 1; }
+  .wk--cmp { grid-column: 1 / -1; }
+  .wk--cmp .wk__media { height: auto; aspect-ratio: 4 / 4.2; max-height: 80svh; }
+  .wk--app { grid-column: 1 / -1; }
+}
+@media (min-width: 761px) and (max-width: 1099px) { .works__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .wk--reel, .wk--ads { grid-column: span 3; } .wk--app { grid-column: span 2; } .wk__cap { font-size: 0.88rem; } }
+@media (max-width: 760px) {
+  .works__grid { --h: 19rem; gap: 0.7rem; }
+  .wk--cmp .wk__media { aspect-ratio: 4 / 5; }
+  .wk figcaption { flex-direction: column; align-items: flex-start; gap: 0; }
+  .wk figcaption b { font-size: 1rem; }
+  .wk--reel figcaption a, .wk--ads figcaption a { min-height: 2.5rem; }
+}
+.cc--works .cc__art { border-color: var(--accent); }
