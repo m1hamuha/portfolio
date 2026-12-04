@@ -1,7 +1,7 @@
 /* Translations. Every string on the page lives here; English is also in index.html as the no-JS fallback. */
 window.I18N = {
   en: {
-    "meta.title": "I set up AI to do your routine work: customer replies, bookings, posts",
+    "meta.title": "I take the routine off your business: customer replies, bookings, posts",
     "meta.desc": "What is your business? Prices from €1",
     "skip": "Skip to content",
     "nav.services": "What I do",
@@ -442,7 +442,7 @@ window.I18N = {
     "hero.chip": "Prices from €1",
     "l3.s1": "You send",
     "l3.s2": "I set up",
-    "l3.s3": "You check",
+    "l3.s3": "You get",
     "l3.more": "More",
     "l3.less": "Less",
     "pr.pay": "PayPal, bank transfer, cash, crypto",
@@ -457,7 +457,7 @@ window.I18N = {
   },
 
   de: {
-    "meta.title": "Ich richte KI ein, die dir Routine abnimmt: Kundenantworten, Termine, Posts",
+    "meta.title": "Ich nehme dir die Routine deines Business ab: Kundenantworten, Termine, Posts",
     "meta.desc": "Was ist dein Business? Preise ab 1 €",
     "skip": "Zum Inhalt springen",
     "nav.services": "Leistungen",
@@ -898,7 +898,7 @@ window.I18N = {
     "hero.chip": "Preise ab 1 €",
     "l3.s1": "Du schickst",
     "l3.s2": "Ich richte ein",
-    "l3.s3": "Du prüfst",
+    "l3.s3": "Du bekommst",
     "l3.more": "Mehr dazu",
     "l3.less": "Weniger",
     "pr.pay": "PayPal, Überweisung, bar, Krypto",
@@ -913,7 +913,7 @@ window.I18N = {
   },
 
   uk: {
-    "meta.title": "Налаштую ШІ робити твою рутину: відповіді клієнтам, запис, пости",
+    "meta.title": "Беру на себе рутину твого бізнесу: відповіді клієнтам, запис, пости",
     "meta.desc": "Який у тебе бізнес? Ціни від 1 €",
     "skip": "Перейти до вмісту",
     "nav.services": "Послуги",
@@ -1354,7 +1354,7 @@ window.I18N = {
     "hero.chip": "Ціни від 1 €",
     "l3.s1": "Надсилаєш",
     "l3.s2": "Налаштовую",
-    "l3.s3": "Перевіряєш",
+    "l3.s3": "Отримуєш",
     "l3.more": "Детальніше",
     "l3.less": "Менше",
     "pr.pay": "PayPal, банківський переказ, готівка, крипта",
@@ -1369,7 +1369,7 @@ window.I18N = {
   },
 
   ru: {
-    "meta.title": "Настрою нейросети делать твою рутину: ответы клиентам, запись, посты",
+    "meta.title": "Беру на себя рутину твоего бизнеса: ответы клиентам, запись, посты",
     "meta.desc": "Какой у тебя бизнес? Цены от 1 €",
     "skip": "Перейти к содержимому",
     "nav.services": "Услуги",
@@ -1810,7 +1810,7 @@ window.I18N = {
     "hero.chip": "Цены от 1 €",
     "l3.s1": "Присылаешь",
     "l3.s2": "Настраиваю",
-    "l3.s3": "Проверяешь",
+    "l3.s3": "Получаешь",
     "l3.more": "Подробнее",
     "l3.less": "Свернуть",
     "pr.pay": "PayPal, банковский перевод, наличные, крипта",

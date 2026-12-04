@@ -1797,3 +1797,9 @@ html.masc-stage .masc-say { display: none; }
 @media (hover: hover) { .lang button[aria-pressed="false"]:hover { background: rgba(216, 255, 0, 0.14); color: var(--ink); } }
 @media (max-width: 430px) { .lang::before { width: 0.95rem; height: 0.95rem; margin: 0 0 0 0.3rem; } .lang button { min-width: 1.75rem; padding-inline: 0.2rem; } }
 @media (max-width: 380px) { .lang::before { display: none; } }
+/* opened steps on a phone: name above its text, so the text gets the full width instead of a narrow column */
+@media (max-width: 760px) {
+  .l3steps.open li { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; row-gap: 0.2rem; align-items: start; }
+  .l3steps.open li > span { grid-row: span 2; }
+  .l3steps.open li > p { grid-column: 2; font-weight: 500; color: #cfcfcf; }
+}
