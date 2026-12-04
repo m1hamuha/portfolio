@@ -1,0 +1,14 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "description": "Static portfolio site served from GitHub Pages. This file only holds dev tools; nothing here is built or deployed.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "serve": "python3 -m http.server 4173",
+    "pw": "playwright-cli"
+  },
+  "devDependencies": {
+    "@playwright/cli": "0.1.25"
+  }
+}
