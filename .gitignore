@@ -6,3 +6,6 @@ Thumbs.db
 node_modules/
 .gstack/
 .preview/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+shots/

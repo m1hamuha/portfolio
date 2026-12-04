@@ -1724,3 +1724,27 @@ h1, h2, h3, .svc__h, .l3__line, .cc h3, .card h3 { letter-spacing: -0.012em; wor
 /* ===== card line: what you get, calm and neutral (no red loss fragments) ===== */
 .cc__ll-l { color: #cfcfcf; font-weight: 500; }
 .cc--top .cc__ll-l { color: #e6e6e6; }
+
+/* ===== polish pass (Dec 2026): legibility over the globe, tighter offer-to-contact, balanced contact block ===== */
+/* Headings and step pills sit over the wireframe globe: a dark halo keeps the lines from cutting through letters. */
+.hero h1, .svc__h, .hero__ask b { text-shadow: 0 0 2px #0a0a0a, 0 0 14px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.85); }
+.l3__line { text-shadow: 0 0 2px #0a0a0a, 0 0 12px rgba(0, 0, 0, 0.95); }
+.l3steps li { background: rgba(12, 12, 12, 0.97); }
+/* The offer page already fills its first screen; no extra dead space before "Write to me". */
+.lvl3 .l3 { padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+/* Contact on wide screens, email form closed: buttons and "Or by email" on the left, the two promises on the right. */
+@media (min-width: 1025px) {
+  .contact:has(> .form.is-closed) { grid-template-columns: max-content minmax(0, 30rem); grid-template-areas: "h h" "o o" "m c" "f c"; justify-content: space-between; column-gap: clamp(3rem, 6vw, 6rem); row-gap: 0; align-items: start; }
+  .contact:has(> .form.is-closed) > .rv { display: contents; }
+  .contact:has(> .form.is-closed) h2 { grid-area: h; }
+  .contact:has(> .form.is-closed) .order { grid-area: o; justify-self: start; }
+  .contact:has(> .form.is-closed) .msgs { grid-area: m; }
+  .contact:has(> .form.is-closed) .ct-chips { grid-area: c; margin-top: 1.75rem; }
+  .contact:has(> .form.is-closed) > .form, .contact:has(> .form.is-closed) > .form > .form__or { grid-area: f; justify-self: start; margin-top: 0.75rem; }
+  /* the title kept its size from the left column it used to sit in */
+  .contact:has(> .form.is-closed) { container-type: inline-size; }
+  .contact:has(> .form.is-closed) h2 { font-size: clamp(2.4rem, 7.1cqi, 6.5rem); }
+}
+@media (min-width: 761px) and (max-width: 1024px) {
+  .contact:has(> .form.is-closed) { grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
+}
