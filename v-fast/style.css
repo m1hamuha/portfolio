@@ -1803,3 +1803,4 @@ html.masc-stage .masc-say { display: none; }
 .bot__opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.45rem; }
 .bot__opts .bot__go { min-width: 0; justify-content: space-between; padding: 0.65rem 0.7rem 0.65rem 0.85rem; gap: 0.35rem; font-size: 0.9rem; }
 button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.masc-say.is-muted { opacity: 0 !important; }
