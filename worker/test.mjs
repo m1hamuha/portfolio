@@ -36,6 +36,8 @@ r = await call({ ...fake('{"reply":"from cf","niche":null,"service":null,"draft"
 j = await r.json(); ok(j.reply === "from cf", "falls back to Workers AI when OpenRouter fails");
 globalThis.fetch = realFetch;
 
+ok(/individually/.test(systemPrompt("ru")) && /cannot be done remotely/.test(systemPrompt("ru")), "prompt offers individual work and refuses only the impossible");
+
 let last = 200; for (let i = 0; i < 14; i++) last = (await call(fake('{"reply":"ok","niche":null,"service":null,"draft":null}'), { lang: "en", messages: [{ role: "user", content: "hi" }] })).status;
 ok(last === 429, "burst guard returns 429");
 process.exit(fail ? 1 : 0);

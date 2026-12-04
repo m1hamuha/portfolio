@@ -1221,7 +1221,7 @@
       hist.push({ role: "user", content: text });
       var wait = say("b", t("bot.think")); wait.classList.add("bub--t"); wait.innerHTML = "<i></i><i></i><i></i>";
       var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 12000);
-      fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ lang: lang, messages: hist.slice(-6) }) })
+      fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ lang: lang, messages: hist.slice(-12) }) })
         .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
         .then(function (j) {
           clearTimeout(to); wait.remove();
