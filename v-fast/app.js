@@ -1164,15 +1164,40 @@
       return b ? "#/for/" + b + "/" + sid : "#/" + sid;
     }
     function priceLine(sid) { var d = document.createElement("div"); d.className = "bot__price"; d.innerHTML = priceHtml(sid); d._re = function () { d.innerHTML = priceHtml(sid); }; if (d.innerHTML) { log.appendChild(d); log.scrollTop = log.scrollHeight; } }
+    /* the first question is about the visitor's pain, and each answer is a solution to that pain, not a random task page */
+    var PAINS = { few: ["site", "reviews", "social"], replies: ["bot"], noshow: ["mail"], lost: ["leads"], posts: ["social"], other: [] };
+    function pain(id) {
+      var n = ctxNiche && F.niches[ctxNiche] ? ctxNiche : null, text = t("bot.a." + id);
+      var b = sayK("bot.a." + id);
+      hist.push({ role: "user", content: t("bot.p." + id) }); hist.push({ role: "assistant", content: text });
+      PAINS[id].forEach(function (sid) { link(taskHref(n, sid), function () { return t("sv." + sid + ".h"); }); });
+      /* several answers sit side by side like the first choices, so the character and the question stay in view */
+      if (PAINS[id].length > 1) { var g = document.createElement("div"); g.className = "bot__opts"; $$(".bot__go", log).slice(-PAINS[id].length).forEach(function (x) { g.appendChild(x); }); log.appendChild(g); }
+      if (PAINS[id][0]) priceLine(PAINS[id][0]);
+      speak(text);
+      if (id === "other") { if (SR || !rtOff) setTimeout(function () { if (!box.hidden && !hot) listen(); }, 400); else inp.focus(); }
+      return b;
+    }
     function chips() {
       $$(".bot__chips", log).forEach(function (x) { x.remove(); });
       if (/^#\/firm/.test(location.hash)) return;
-      var here = l3ctx && !l3.hidden ? l3ctx[1] : null;
-      var n = ctxNiche && F.niches[ctxNiche] ? ctxNiche : "other", ids = (ctxNiche && F.niches[ctxNiche] ? F.niches[n].map(function (r) { return r[0]; }) : ["bot", "mail", "reviews", "social", "site"]).filter(function (sid) { return sid !== here; }).slice(0, 4);
       var w = document.createElement("div"); w.className = "bot__chips";
-      ids.forEach(function (sid) { var a = document.createElement("a"); a.className = "bot__go"; a.href = taskHref(n, sid); a.innerHTML = "<span></span>" + '<svg class="ico"><use href="#i-arrow" /></svg>'; a.firstChild.textContent = t("bot.c." + sid) || t("sv." + sid + ".h"); a.addEventListener("click", function () { close(); }); w.appendChild(a); });
+      Object.keys(PAINS).forEach(function (id) {
+        var a = document.createElement("button"); a.type = "button"; a.className = "bot__go"; a.innerHTML = "<span></span>" + '<svg class="ico"><use href="#i-arrow" /></svg>';
+        a._re = function () { a.firstChild.textContent = t("bot.p." + id); }; a._re();
+        a.addEventListener("click", function () {
+          answered = true; voiceMode = false; hush(); if (rt) endLive();
+          $$(".bot__chips", log).forEach(function (x) { x.remove(); });
+          say("u", t("bot.p." + id)); pain(id);
+        });
+        w.appendChild(a);
+      });
       var hi = !answered && $(".bub", log); if (hi && hi.nextSibling) log.insertBefore(w, hi.nextSibling); else log.appendChild(w);
     }
+    /* "customers don't come" mostly means too few customers (attraction); only with a booking word it means missed appointments */
+    var FEW = /мало\s+(новых\s+)?клиент|нет\s+клиент|не\s+хватает\s+клиент|новых\s+клиент|привлеч|мало\s+(нових\s+)?клієнт|немає\s+клієнт|нових\s+клієнт|залуч|few\s+customers|no\s+customers|more\s+customers|new\s+customers|get\s+customers|wenig(e)?\s+kunden|keine\s+kunden|neue\s+kunden|mehr\s+kunden/i;
+    var NOCOME = /не\s+приход|не\s+приходя|don'?t\s+come|do\s+not\s+come|kommen\s+nicht/i, BOOKED = /запис|визит|при[её]м|термин|бронь|appointment|booking|termin|візит|прийом/i;
+    function painOf(text) { if (FEW.test(text) || (NOCOME.test(text) && !BOOKED.test(text))) return "few"; if (NOCOME.test(text) && BOOKED.test(text)) return "noshow"; return null; }
     var PAY = toks("сколько стоит стоимость цена цены платить оплата оплатить скільки коштує ціна платити оплата kostet kosten preis zahlen bezahlen bezahlung price cost costs pay payment much");
     /* what the visitor said, in the visitor's words, wrapped as a ready message to the owner */
     function draftFor(q) { return t("bot.tpl").replace("{q}", q); }
@@ -1196,6 +1221,7 @@
       log.appendChild(wrap); log.scrollTop = log.scrollHeight;
     }
     function local(text) {
+      var pn = painOf(text); if (pn) { pain(pn); return; }
       var ts = toks(text), n = best(ts, NKT), sid = best(ts, SKT), pay = score(ts, PAY) > 0;
       /* a team or a company without a named task: the company page */
       if (!sid && (!n || n === "office") && score(ts, FKT) > 0) { sayK("bot.found"); link("#/firm", function () { return t("firm.nav"); }); return; }
@@ -1239,7 +1265,12 @@
         .catch(function () { clearTimeout(to); wait.remove(); local(text); speakLast(); });
     }
     var answered = false;
-    function answer(text) { answered = true; $$(".bot__chips", log).forEach(function (x) { x.remove(); }); if (API) ask(text); else { local(text); speakLast(); } }
+    function answer(text) {
+      answered = true; $$(".bot__chips", log).forEach(function (x) { x.remove(); });
+      var pn = text.length < 80 && painOf(text); /* a short, clear pain gets the right answer at once */
+      if (pn) { pain(pn); return; }
+      if (API) ask(text); else { local(text); speakLast(); }
+    }
     /* phones: a real backdrop; a tap on it closes the panel and never reaches the page below */
     var back = document.createElement("div"); back.className = "bot-back"; back.hidden = true; back.setAttribute("aria-hidden", "true");
     box.parentNode.insertBefore(back, box);
@@ -1318,7 +1349,6 @@
       else if (a && typeof a.draft === "string" && a.draft.trim()) showDraft(a.draft.replace(/[–—]/g, "-").slice(0, 800));
     }
     function live() {
-      answered = true; $$(".bot__chips", log).forEach(function (x) { x.remove(); });
       hush(); voiceMode = true; hot = true; mic.classList.add("on"); masc("listen", true); inp.placeholder = t("bot.listen");
       var s = rt = { pc: null }, base = API.replace(/\/+$/, "");
       function bail() { if (rt !== s) return; endLive(); rtOff = true; listen(); }
@@ -1349,7 +1379,7 @@
             case "output_audio_buffer.started": masc("listen", false); masc("talk", true); idle(); break;
             case "output_audio_buffer.stopped": case "output_audio_buffer.cleared": masc("talk", false); if (rt === s) masc("listen", true); idle(); break;
             case "conversation.item.input_audio_transcription.completed":
-              if (e.transcript && e.transcript.trim()) { say("u", e.transcript.trim()); hist.push({ role: "user", content: e.transcript.trim().slice(0, 400) }); }
+              if (e.transcript && e.transcript.trim()) { answered = true; $$(".bot__chips", log).forEach(function (x) { x.remove(); }); say("u", e.transcript.trim()); hist.push({ role: "user", content: e.transcript.trim().slice(0, 400) }); }
               break;
             case "response.output_audio_transcript.done":
               if (e.transcript && e.transcript.trim()) { say("b", e.transcript.trim()); hist.push({ role: "assistant", content: e.transcript.trim().slice(0, 400) }); }
