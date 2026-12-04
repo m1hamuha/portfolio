@@ -12,12 +12,14 @@
   var fab = D.getElementById("botFab");
   if (!fab || W.__masc) return;
   W.__masc = true;
+  var V3D = "f8a3d0ce"; /* cache key of mascot3d.min.js */
 
   var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reduced() { return !!(mq && mq.matches); }
 
   var SAY = {
-    pay: { ru: "Оформить можно тут", uk: "Оформити можна тут", de: "Hier bestellen", en: "You can order here" }
+    pay: { ru: "Оформить можно тут", uk: "Оформити можна тут", de: "Hier bestellen", en: "You can order here" },
+    home: { ru: "Выбери свой бизнес или просто скажи мне голосом", uk: "Обери свій бізнес або просто скажи мені голосом", de: "Wähl dein Business oder sag es mir einfach", en: "Pick your business or just tell me out loud" }
   };
   function lang() { var l = (root.lang || "en").slice(0, 2).toLowerCase(); return SAY.pay[l] ? l : "en"; }
 
@@ -58,6 +60,8 @@
     var px = r.left - b.w * 0.75, py = r.top + r.height / 2;
     if (px < b.w * 0.6) { px = r.right - b.w * 0.7; py = r.top - b.w * 0.8; } /* no room on the left (phone): over the right end of it */
     tx = px - b.cx; ty = py - b.cy;
+    fab.dataset.point = r.left + r.width / 2 < px ? "l" : "r";
+    fab.classList.add("is-point");
   }
   function step() {
     raf = 0;
@@ -86,12 +90,12 @@
   /* ---------- a short line next to the figure ---------- */
   function placeSay() {
     if (say.hidden) return;
-    var r = fab.getBoundingClientRect(), w = say.offsetWidth, h = say.offsetHeight;
-    var left = r.left - w - 10, top = r.top + r.height / 2 - h / 2;
-    /* phones: the line goes above the figure, so it never covers the line it is next to */
-    if (innerWidth < 600) { left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)); top = r.top - h - 4; }
-    else if (left < 8) { left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)); top = r.top - h - 10; }
-    say.style.left = left + "px"; say.style.top = Math.max(8, top) + "px";
+    /* above the character's head, so it never covers what it points at */
+    var r = fab.getBoundingClientRect(), w = say.offsetWidth, h = say.offsetHeight, head = fab.classList.contains("has-gl") ? r.height * 1.05 : r.height * 0.3;
+    var left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    var top = r.top - head - h - 6;
+    if (top < 8) top = r.bottom + 10;
+    say.style.left = left + "px"; say.style.top = top + "px";
   }
   function show(text, ms) {
     say.textContent = text; say.hidden = false; placeSay();
@@ -99,7 +103,7 @@
     clearTimeout(holdT); holdT = setTimeout(land, ms);
   }
   function land() {
-    clearTimeout(holdT); target = null;
+    clearTimeout(holdT); target = null; fab.classList.remove("is-point");
     say.classList.remove("on");
     setTimeout(function () { if (!say.classList.contains("on")) say.hidden = true; }, 300);
     kick();
@@ -125,6 +129,22 @@
     io.observe(btn);
   }
 
+  /* ---------- home: once per session, point at the business cards ---------- */
+  var homeT = 0;
+  function homeHint() {
+    clearTimeout(homeT);
+    var done = false; try { done = sessionStorage.getItem("vf.masc.home") === "1"; } catch (e) {}
+    if (done || !root.classList.contains("at-home")) return;
+    homeT = setTimeout(function () {
+      var card = D.querySelector("#work .cc.mid") || D.querySelector("#work .cc");
+      if (!card || !root.classList.contains("at-home") || !D.getElementById("bot").hidden || D.hidden) return;
+      try { sessionStorage.setItem("vf.masc.home", "1"); localStorage.setItem("vf.fx.fabCue", "1"); } catch (e) {}
+      if (!reduced()) { target = card; kick(); }
+      show(SAY.home[lang()], 4500);
+    }, 4000);
+  }
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) { W.addEventListener(ev, function () { if (homeT && !target) homeHint(); }, { passive: true }); });
+
   /* ---------- route change: teleport ---------- */
   function teleport() {
     land();
@@ -132,10 +152,25 @@
     fab.classList.remove("is-tp"); void fab.offsetWidth; fab.classList.add("is-tp");
     setTimeout(function () { fab.classList.remove("is-tp"); }, 700);
     setTimeout(watchOrder, 600);
+    setTimeout(homeHint, 600);
   }
   W.addEventListener("hashchange", teleport);
   W.addEventListener("vf:route", function () { setTimeout(watchOrder, 600); });
   fab.addEventListener("click", land);
   W.addEventListener("resize", function () { if (target) kick(); else placeSay(); });
   setTimeout(watchOrder, 800);
+  homeHint();
+
+  /* ---------- the real character: 3D, loaded after the page is ready; the drawn figure stays if WebGL is missing ---------- */
+  function load3d() {
+    var c = navigator.connection;
+    if (c && (c.saveData || /2g/.test(c.effectiveType || ""))) return;
+    import("./mascot3d.min.js?v=" + V3D).then(function (m) {
+      var api = m.mount(fab, { reduced: reduced() });
+      if (!api) return;
+      fab.classList.add("has-gl");
+      if (!reduced()) { x = Math.min(220, innerWidth * 0.3); y = -60; kick(); fab.classList.add("is-tp"); setTimeout(function () { fab.classList.remove("is-tp"); }, 700); }
+    }).catch(function () {});
+  }
+  if (D.readyState === "complete") setTimeout(load3d, 300); else W.addEventListener("load", function () { setTimeout(load3d, 300); });
 })();

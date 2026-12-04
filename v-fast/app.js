@@ -1275,7 +1275,10 @@
       var vs = synth ? synth.getVoices() : [], l2 = code.slice(0, 2);
       return vs.filter(function (v) { return v.lang === code; })[0] || vs.filter(function (v) { return (v.lang || "").slice(0, 2) === l2; })[0] || null;
     }
+    var mouthT = 0;
     function speak(text) {
+      /* typed chat: the character still "says" the reply (mouth moves for about as long as reading it takes) */
+      if (!voiceMode && text) { clearTimeout(mouthT); masc("talk", true); mouthT = setTimeout(function () { masc("talk", false); }, Math.min(4000, 600 + text.length * 40)); return; }
       if (!voiceMode || !synth || !text || !window.SpeechSynthesisUtterance) return;
       try {
         synth.cancel();
