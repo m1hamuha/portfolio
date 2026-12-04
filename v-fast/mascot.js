@@ -94,10 +94,12 @@
     var r = target.getBoundingClientRect(), b = base();
     if (!r.width || r.bottom < 0 || r.top > innerHeight) { land(); return; }
     var px = r.left - b.w * 0.75, py = r.top + r.height / 2;
-    if (px < b.w * 0.6) { px = r.right - b.w * 0.7; py = r.top - b.w * 0.8; } /* no room on the left (phone): over the right end of it */
+    /* free room on the right of what it points at (computer): point from there, away from the price on the left */
+    if (r.right + b.w * 1.6 < innerWidth) px = r.right + b.w * 0.75;
+    else if (px < b.w * 0.6) { px = r.right - b.w * 0.7; py = r.top - b.w * 0.8; } /* no room on the left (phone): over the right end of it */
     tx = px - b.cx; ty = py - b.cy;
     fab.dataset.point = r.left + r.width / 2 < px ? "l" : "r";
-    fab.classList.add("is-point");
+    fab.classList.add("is-point"); fab.classList.remove("off");
   }
   function step() {
     raf = 0;
@@ -112,7 +114,7 @@
     fab.style.setProperty("--flap", (0.9 - speed * 0.7).toFixed(2) + "s");
     placeSay();
     if (Math.abs(tx - x) > 0.4 || Math.abs(ty - y) > 0.4 || Math.abs(vx) > 0.05 || Math.abs(vy) > 0.05) raf = requestAnimationFrame(step);
-    else { x = tx; y = ty; fab.style.translate = target || x || y ? x + "px " + y + "px" : ""; fab.style.removeProperty("--tilt"); fab.style.removeProperty("--flap"); }
+    else { x = tx; y = ty; fab.style.translate = target || x || y ? x + "px " + y + "px" : ""; placeSay(true, true); fab.style.removeProperty("--tilt"); fab.style.removeProperty("--flap"); }
   }
   function kick() { if (!raf) raf = requestAnimationFrame(step); }
 
@@ -126,18 +128,50 @@
   }, { passive: true });
 
   /* ---------- a short line next to the figure ---------- */
-  function placeSay() {
+  /* how much of the page a box at (x, y) would cover: text, prices, buttons and pictures count, empty background does not */
+  function covers(x, y, w, h) {
+    var bad = 0;
+    for (var i = 0; i < 5; i++) for (var j = 0; j < 3; j++) {
+      var px = x + w * (0.04 + 0.23 * i), py = y + h * (0.12 + 0.38 * j);
+      if (px < 0 || py < 0 || px > innerWidth || py > innerHeight) { bad += 3; continue; }
+      var els = document.elementsFromPoint(px, py), el = null;
+      for (var k = 0; k < els.length; k++) { if (els[k] !== say && !fab.contains(els[k]) && els[k] !== fab) { el = els[k]; break; } }
+      if (!el || el === document.body || el === document.documentElement) continue;
+      if (/^(A|BUTTON|IMG|INPUT|TEXTAREA|SVG|H1|H2|H3|H4|P|LI|B|STRONG|SPAN|MARK|EM|SMALL|LABEL)$/i.test(el.tagName)) { bad++; continue; }
+      for (var n = el.firstChild; n; n = n.nextSibling) { if (n.nodeType === 3 && n.nodeValue.trim()) { bad++; break; } }
+    }
+    return bad;
+  }
+  var sayIdx = -1;
+  function placeSay(choose, final) {
     if (say.hidden) return;
-    /* above the character's head, so it never covers what it points at */
+    /* next to the character, on the side where it covers the least: never over the price or the button it points at */
     var r = fab.getBoundingClientRect(), w = say.offsetWidth, h = say.offsetHeight, head = fab.classList.contains("has-gl") ? r.height * 1.05 : r.height * 0.3;
-    var left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
-    var top = r.top - head - h - 6;
-    if (top < 8) top = r.bottom + 10;
-    say.style.left = left + "px"; say.style.top = top + "px";
+    var cx = r.left + r.width / 2, clampX = function (x) { return Math.max(8, Math.min(innerWidth - w - 8, x)); }, clampY = function (y) { return Math.max(8, Math.min(innerHeight - h - 8, y)); };
+    var spots = [
+      [clampX(cx - w / 2), r.top - head - h - 6],
+      [clampX(r.left - w - 10), clampY(r.top + r.height / 2 - h / 2 - head * 0.3)],
+      [clampX(r.right + 10), clampY(r.top + r.height / 2 - h / 2 - head * 0.3)],
+      [clampX(cx - w / 2), r.bottom + 10]
+    ];
+    /* the side is picked when the character stops (cheap and steady); in flight the bubble just follows */
+    if (!choose && sayIdx > -1 && spots[sayIdx][1] >= 8) { say.style.left = spots[sayIdx][0] + "px"; say.style.top = Math.min(innerHeight - h - 8, spots[sayIdx][1]) + "px"; return; }
+    var best = null, bestBad = 1e9;
+    spots.forEach(function (sp, i) {
+      if (sp[1] < 8 || sp[1] + h > innerHeight - 8) return;
+      var b = covers(sp[0], sp[1], w, h);
+      if (target) { var tr = target.getBoundingClientRect(); if (sp[0] < tr.right && sp[0] + w > tr.left && sp[1] < tr.bottom && sp[1] + h > tr.top) b += 20; }
+      if (b < bestBad) { bestBad = b; best = sp; sayIdx = i; }
+    });
+    if (!best) { best = [clampX(cx - w / 2), clampY(r.top - head - h - 6)]; sayIdx = -1; }
+    /* no free spot once it has arrived: it only points and says nothing, rather than cover the price or a text */
+    if (final) say.classList.toggle("is-muted", bestBad > 0 && !!target);
+    say.style.left = best[0] + "px"; say.style.top = best[1] + "px";
   }
   function show(text, ms) {
-    say.textContent = text; say.hidden = false; placeSay();
-    requestAnimationFrame(function () { say.classList.add("on"); placeSay(); });
+    say.textContent = text; say.hidden = false; sayIdx = -1; say.classList.remove("is-muted"); placeSay(true);
+    setTimeout(function () { if (!say.hidden) placeSay(true, true); }, 1100);
+    requestAnimationFrame(function () { say.classList.add("on"); placeSay(true); });
     clearTimeout(holdT); holdT = setTimeout(land, ms);
   }
   function land() {
@@ -195,7 +229,7 @@
   W.addEventListener("hashchange", teleport);
   W.addEventListener("vf:route", function () { setTimeout(watchOrder, 600); });
   fab.addEventListener("click", land);
-  W.addEventListener("resize", function () { if (target) kick(); else placeSay(); });
+  W.addEventListener("resize", function () { if (target) kick(); else placeSay(true); });
   setTimeout(watchOrder, 800);
   homeHint();
 
