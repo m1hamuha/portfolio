@@ -1147,7 +1147,7 @@
       Object.keys(table).forEach(function (k) { var s = score(ts, table[k]); if (s > top || (s && s === top && table === SKT && cost(k) < cost(id))) { top = s; id = k; } }); /* a tie goes to the cheaper task */
       return id;
     }
-    function say(kind, text) { var b = document.createElement("div"); b.className = "bub bub--" + kind; b.textContent = text; log.appendChild(b); log.scrollTop = log.scrollHeight; return b; }
+    function say(kind, text) { if (kind === "u") $$(".bot__log > *", log).forEach(function (x) { x.classList.add("old"); }); var b = document.createElement("div"); b.className = "bub bub--" + kind; b.textContent = text; log.appendChild(b); log.scrollTop = log.scrollHeight; return b; }
     function sayK(k) { var b = say("b", t(k)); b._re = function () { b.textContent = t(k); }; return b; }
     function link(href, label, order) {
       var a = document.createElement("a"); a.className = "bot__go"; a.href = href;
@@ -1225,7 +1225,7 @@
         .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
         .then(function (j) {
           clearTimeout(to); wait.remove();
-          if (!j || typeof j.reply !== "string") throw new Error("bad");
+          if (!j || typeof j.reply !== "string" || !j.reply.trim() || /^\[object /.test(j.reply)) throw new Error("bad");
           say("b", j.reply); hist.push({ role: "assistant", content: j.reply }); speak(j.reply);
           if (j.service && (j.niche || F.sv && F.sv[j.service])) {
             link(taskHref(j.niche, j.service), function () { return t("sv." + j.service + ".h") + (j.niche ? ", " + t("n." + j.niche) : ""); });
@@ -1254,7 +1254,8 @@
     $("#botHuman").addEventListener("click", function () { close(); });
     function close() { box.hidden = true; back.hidden = true; fab.setAttribute("aria-expanded", "false"); fab.classList.remove("on"); voiceMode = false; hush(); stopMic(); }
     /* voice first: opening the assistant starts listening at once, so a visitor can just talk */
-    fab.addEventListener("click", function () { if (box.hidden) { open(); if (SR && !hot) listen(); } else close(); });
+    /* open: the character takes the stage and listens; a tap on it while open starts or stops listening */
+    fab.addEventListener("click", function () { if (box.hidden) { open(); if (SR && !hot) listen(); } else if (SR) { if (hot) stopMic(); else listen(); } else inp.focus(); });
     $("#botClose").addEventListener("click", close);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
     form.addEventListener("submit", function (e) {
@@ -1278,12 +1279,12 @@
     var mouthT = 0;
     function speak(text) {
       /* typed chat: the character still "says" the reply (mouth moves for about as long as reading it takes) */
-      if (!voiceMode && text) { clearTimeout(mouthT); masc("talk", true); mouthT = setTimeout(function () { masc("talk", false); }, Math.min(4000, 600 + text.length * 40)); return; }
+      if (!voiceMode && text) { clearTimeout(mouthT); masc("babble", text.length); masc("talk", true); mouthT = setTimeout(function () { masc("talk", false); }, Math.min(4000, 600 + text.length * 40)); return; }
       if (!voiceMode || !synth || !text || !window.SpeechSynthesisUtterance) return;
       try {
         synth.cancel();
         var u = new SpeechSynthesisUtterance(text), code = CODES[lang] || "en-US", v = voiceFor(code);
-        u.lang = code; if (v) u.voice = v; u.rate = 1.05;
+        u.lang = code; if (v) u.voice = v; u.rate = 1.04; u.pitch = 1.45; /* a lighter, friendlier voice for a small character */
         u.onstart = function () { masc("talk", true); };
         u.onend = u.onerror = function () {
           masc("talk", false);

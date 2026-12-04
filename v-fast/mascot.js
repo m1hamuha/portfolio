@@ -12,7 +12,7 @@
   var fab = D.getElementById("botFab");
   if (!fab || W.__masc) return;
   W.__masc = true;
-  var V3D = "f8a3d0ce"; /* cache key of mascot3d.min.js */
+  var V3D = "a3627b37"; /* cache key of mascot3d.min.js */
 
   var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reduced() { return !!(mq && mq.matches); }
@@ -46,9 +46,45 @@
   /* ---------- states from the chat (app.js) ---------- */
   W.addEventListener("vf:masc", function (e) {
     var d = e.detail || {};
-    if (d.type === "listen") fab.classList.toggle("is-listen", !!d.on);
+    if (d.type === "listen") { if (stage() && !!d.on !== fab.classList.contains("is-listen")) sfx(d.on ? "up" : "down"); fab.classList.toggle("is-listen", !!d.on); }
     if (d.type === "talk") fab.classList.toggle("is-talk", !!d.on);
+    if (d.type === "babble") sfx("babble", d.on);
   });
+
+  /* ---------- sound: soft synthesized notes (no files), quiet, only after the visitor opened the assistant ---------- */
+  var ac = null, NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  function note(f, at, dur, vol, type) {
+    var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, at);
+    lp.type = "lowpass"; lp.frequency.value = 2400;
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(lp); lp.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + dur + 0.05);
+  }
+  function sfx(kind, n) {
+    if (!ac) return;
+    try {
+      if (ac.state === "suspended") ac.resume();
+      var t = ac.currentTime + 0.01;
+      if (kind === "open") { note(659.25, t, 0.22, 0.05); note(987.77, t + 0.09, 0.3, 0.045); }
+      else if (kind === "close") { note(783.99, t, 0.18, 0.035); note(523.25, t + 0.08, 0.25, 0.03); }
+      else if (kind === "up") { var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(600, t); o.frequency.exponentialRampToValueAtTime(1100, t + 0.14); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.25); }
+      else if (kind === "down") { note(880, t, 0.12, 0.025); note(698.46, t + 0.06, 0.16, 0.022); }
+      else if (kind === "babble") { var k = Math.max(3, Math.min(7, Math.round((n || 20) / 18))); for (var i = 0; i < k; i++) note(NOTES[(i * 3 + k) % NOTES.length] * (i % 2 ? 1 : 1.122), t + i * 0.085, 0.09, 0.022, "triangle"); }
+    } catch (e) {}
+  }
+  function audioOn() { if (ac) return; var A = W.AudioContext || W.webkitAudioContext; if (A) { try { ac = new A(); } catch (e) { ac = null; } } }
+
+  /* ---------- the stage: while the assistant is open, the character sits in the middle and the talk happens around it ---------- */
+  var box = D.getElementById("bot");
+  function stage() { return root.classList.contains("masc-stage"); }
+  if (box) new MutationObserver(function () {
+    var on = !box.hidden;
+    if (on === stage()) return;
+    root.classList.toggle("masc-stage", on);
+    if (on) { audioOn(); land(); clearTimeout(homeT); try { sessionStorage.setItem("vf.masc.home", "1"); } catch (e) {} x = y = vx = vy = 0; fab.style.translate = ""; sfx("open"); }
+    else { sfx("close"); fab.classList.remove("is-listen", "is-talk"); kick(); }
+    fab.classList.remove("is-tp"); void fab.offsetWidth; fab.classList.add("is-tp"); setTimeout(function () { fab.classList.remove("is-tp"); }, 700);
+  }).observe(box, { attributes: true, attributeFilter: ["hidden"] });
 
   /* ---------- flight: a spring pulls the figure back to its place ---------- */
   var x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0, raf = 0, lastY = W.scrollY, target = null, holdT = 0;
@@ -65,6 +101,7 @@
   }
   function step() {
     raf = 0;
+    if (stage()) { x = y = vx = vy = 0; fab.style.translate = ""; return; }
     aim();
     vx = (vx + (tx - x) * 0.07) * 0.8;
     vy = (vy + (ty - y) * 0.07) * 0.8;
@@ -81,6 +118,7 @@
 
   W.addEventListener("scroll", function () {
     var dy = W.scrollY - lastY; lastY = W.scrollY;
+    if (stage()) return;
     if (reduced() || target) { if (target) kick(); return; }
     /* the page carries it a little, then it flies back to its place */
     y = Math.max(-70, Math.min(70, y - dy * 0.35));

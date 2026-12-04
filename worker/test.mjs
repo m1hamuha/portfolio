@@ -38,6 +38,9 @@ globalThis.fetch = realFetch;
 
 ok(/individually/.test(systemPrompt("ru")) && /cannot be done remotely/.test(systemPrompt("ru")), "prompt offers individual work and refuses only the impossible");
 
+r = await call({ AI: { run: async () => ({ response: { reply: "Сделаем под тебя", niche: "other", service: null, draft: null } }) }, ALLOW_ORIGIN: "https://m1hamuha.github.io" }, { lang: "ru", messages: [{ role: "user", content: "клуб" }] });
+j = await r.json(); ok(j.reply === "Сделаем под тебя", "an already parsed object from the model is read, not printed as [object Object]");
+
 let last = 200; for (let i = 0; i < 14; i++) last = (await call(fake('{"reply":"ok","niche":null,"service":null,"draft":null}'), { lang: "en", messages: [{ role: "user", content: "hi" }] })).status;
 ok(last === 429, "burst guard returns 429");
 process.exit(fail ? 1 : 0);

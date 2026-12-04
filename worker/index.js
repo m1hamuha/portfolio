@@ -57,7 +57,9 @@ Output ONLY one JSON object: {"reply": string, "niche": string or null, "service
 /* the model's text, cleaned and checked against the catalog */
 export function sanitize(raw) {
   let obj = null;
-  const text = String(raw || "");
+  /* some Workers AI models hand back the JSON already parsed, as an object */
+  if (raw && typeof raw === "object") obj = raw;
+  const text = obj ? "" : String(raw || "");
   const m = text.match(/\{[\s\S]*\}/);
   if (m) { try { obj = JSON.parse(m[0]); } catch (e) { obj = null; } }
   if (!obj) return { reply: text.replace(/[{}"]/g, "").slice(0, 300) || "", niche: null, service: null, draft: null };
