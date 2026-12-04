@@ -119,8 +119,8 @@ export function mount(host, opts) {
   const eyeMat = phong(0x17110d, 120), hiMat = new MeshBasicMaterial({ color: 0xffffff }), lidMat = phong(0xc9a274, 5);
   const lids = [];
   [-1, 1].forEach((s) => {
-    const eg = new Group(); eg.position.set(0.28 * s, 0.06, 0.66); head.add(eg);
-    const eye = new Mesh(sph(0.15), eyeMat); eye.scale.set(1, 1.12, 0.75); eg.add(eye);
+    const eg = new Group(); eg.position.set(0.29 * s, 0.04, 0.66); head.add(eg);
+    const eye = new Mesh(sph(0.17), eyeMat); eye.scale.set(1, 1.15, 0.75); eg.add(eye);
     const hi = new Mesh(sph(0.04, 12, 8), hiMat); hi.position.set(0.045, 0.06, 0.1); eg.add(hi);
     const hi2 = new Mesh(sph(0.018, 8, 6), hiMat); hi2.position.set(-0.04, -0.05, 0.1); eg.add(hi2);
     const lid = new Mesh(sph(0.155, 24, 16), lidMat); lid.scale.set(1.05, 0.01, 0.85); lid.position.set(0, 0.12, 0.01); eg.add(lid);
@@ -128,7 +128,7 @@ export function mount(host, opts) {
   });
   const nose = new Mesh(sph(0.075, 24, 16), phong(0x3b2a21, 90)); nose.scale.set(1.35, 0.9, 0.8); nose.position.set(0, -0.12, 0.8); head.add(nose);
   const mouth = new Mesh(sph(0.07, 24, 16), phong(0x4a1f1a, 20)); mouth.scale.set(1.3, 0.25, 0.4); mouth.position.set(0, -0.3, 0.74); head.add(mouth);
-  [-1, 1].forEach((s) => { const c = new Mesh(sph(0.1, 16, 12), new MeshBasicMaterial({ color: 0xf2a08a, transparent: true, opacity: 0.35, depthWrite: false })); c.scale.set(1.2, 0.7, 0.3); c.position.set(0.47 * s, -0.12, 0.55); head.add(c); });
+  [-1, 1].forEach((s) => { const c = new Mesh(sph(0.1, 16, 12), new MeshBasicMaterial({ color: 0xf2a08a, transparent: true, opacity: 0.55, depthWrite: false })); c.scale.set(1.2, 0.7, 0.3); c.position.set(0.45 * s, -0.16, 0.6); head.add(c); });
 
   /* headset: the one thing that says "assistant"; lime = listening */
   const dark = phong(0x1b1c1a, 60);
@@ -160,13 +160,13 @@ export function mount(host, opts) {
   feather.side = DoubleSide;
   const wings = [];
   [-1, 1].forEach((s) => {
-    const pivot = new Group(); pivot.position.set(0.4 * s, -0.12, -0.3); bodyPivot.add(pivot);
+    const pivot = new Group(); pivot.position.set(0.42 * s, -0.2, -0.28); bodyPivot.add(pivot);
     const fan = new Group(); pivot.add(fan);
     for (let i = 0; i < 6; i++) {
-      const len = 1.0 - i * 0.1;
+      const len = 1.08 - i * 0.12;
       const fe = new Mesh(sph(0.5, 20, 12), feather);
-      fe.scale.set(len, 0.17, 0.05);
-      const ang = 0.95 - i * 0.22;
+      fe.scale.set(len, 0.2, 0.05);
+      const ang = 0.62 - i * 0.2;
       fe.position.set(Math.cos(ang) * len * 0.5 * s, Math.sin(ang) * len * 0.5 + 0.05, 0);
       fe.rotation.z = ang * s;
       fan.add(fe);
@@ -186,8 +186,9 @@ export function mount(host, opts) {
   }
   size();
   window.addEventListener("resize", size);
+  if ("ResizeObserver" in window) new ResizeObserver(() => { size(); if (!raf) requestAnimationFrame(frame); }).observe(canvas);
 
-  let px = 0, py = 0, lookX = 0, lookY = 0, blinkAt = 1.5, talk = 0, listen = 0, phase = 0, last = performance.now(), raf = 0, visible = true;
+  let hopT = 0, wasTalk = false, px = 0, py = 0, lookX = 0, lookY = 0, blinkAt = 1.5, talk = 0, listen = 0, phase = 0, last = performance.now(), raf = 0, visible = true;
   window.addEventListener("pointermove", (e) => {
     const r = canvas.getBoundingClientRect();
     px = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth * 0.5)));
@@ -206,7 +207,7 @@ export function mount(host, opts) {
     if (!reduce) {
       phase += dt * Math.PI / flap;
       const beat = Math.sin(phase) * (flap < 0.6 ? 0.75 : 0.42);
-      wings.forEach((w) => { w.pivot.rotation.y = (-0.3 + beat) * w.s; w.pivot.rotation.z = (0.05 + beat * 0.3) * w.s; });
+      wings.forEach((w) => { w.pivot.rotation.y = (-0.55 + beat * 0.8) * w.s; w.pivot.rotation.z = (0.1 + beat * 0.35) * w.s; });
       bodyPivot.position.y = Math.sin(t * 2.2) * 0.05;
       bodyPivot.scale.y = 1 + Math.sin(t * 2.2 + 0.6) * 0.012;
       lookX += (px * 0.55 - lookX) * 0.08; lookY += (py * 0.3 - lookY) * 0.08;
@@ -223,6 +224,10 @@ export function mount(host, opts) {
       ears.forEach((e, i) => { e.rotation.x = Math.sin(t * 2.2 + i) * 0.05 - listen * 0.15; });
       if (t > blinkAt) { const k = (t - blinkAt) / 0.14; const v = k < 1 ? Math.sin(k * Math.PI) : 0; lids.forEach((l) => { l.scale.y = 0.01 + v * 1.0; l.position.y = 0.12 - v * 0.06; }); if (k >= 1) blinkAt = t + 2.5 + Math.random() * 3; }
     }
+    if (isTalk && !wasTalk && !reduce) hopT = t;
+    wasTalk = isTalk;
+    const hop = hopT ? Math.max(0, 1 - (t - hopT) / 0.35) : 0;
+    root.position.y = Math.sin(hop * Math.PI) * 0.12;
     mouth.scale.set(1.3 - talk * 0.2, 0.25 + talk * (0.55 + Math.sin(t * 22) * 0.45), 0.4);
     const glow = 0.3 + listen * (0.9 + Math.sin(t * 7) * 0.3);
     cups.forEach((c) => { c.material.emissiveIntensity = glow; });

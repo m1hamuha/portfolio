@@ -1751,3 +1751,37 @@ h1, h2, h3, .svc__h, .l3__line, .cc h3, .card h3 { letter-spacing: -0.012em; wor
 .masc.is-tp .masc__gl { animation: masc-tp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .masc-say { white-space: normal; text-wrap: balance; border-radius: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { .masc.is-tp .masc__gl { animation: none; } .bot-fab.masc .masc__gl { transition: none; } }
+
+/* ===== the stage: while the assistant is open, the character is the one you talk to (mascot.js toggles .masc-stage) =====
+   The page dims, the character sits big in the upper middle, its last line is a speech bubble under it,
+   what the visitor said is a small caption, links and choices are buttons; older lines step away. */
+html.masc-stage { --stage-y: clamp(10.5rem, 29svh, 15rem); }
+html.masc-stage body { overflow: hidden; }
+html.masc-stage .bot-back { display: block; z-index: 54; background: rgba(6, 6, 6, 0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html.masc-stage .bot-back[hidden] { display: none; }
+html.masc-stage .bot { inset: 0; left: 0; right: 0; bottom: 0; width: auto; max-height: none; height: 100dvh; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; padding: 0 max(1rem, calc(50vw - 17rem)); }
+html.masc-stage .bot.fxfab-open { animation: masc-stage-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes masc-stage-in { from { opacity: 0; } to { opacity: 1; } }
+html.masc-stage .bot__head { border: 0; padding: 0.8rem 0; justify-content: flex-end; }
+html.masc-stage .bot__head b { display: none; }
+html.masc-stage .bot__log { justify-content: flex-start; align-items: center; gap: 0.7rem; padding: calc(var(--stage-y) + 3.2rem) 0 1rem; overflow-y: auto; scrollbar-width: none; text-align: center; }
+html.masc-stage .bot__log > .old { display: none; }
+html.masc-stage #botLog .bub--b { position: relative; align-self: center; max-width: 30rem; padding: 0.9rem 1.2rem; border: 0; border-radius: 1.4rem; background: #f6f6f1 !important; color: #121211 !important; font-family: var(--f-body); font-size: clamp(1.05rem, 2.6vw, 1.2rem); font-weight: 600; line-height: 1.35; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+html.masc-stage #botLog .bub--b::before { content: ""; position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; background: #f6f6f1; border-radius: 3px; rotate: 45deg; }
+html.masc-stage #botLog .bub--b.bub--t { background: transparent !important; box-shadow: none; }
+html.masc-stage #botLog .bub--b.bub--t::before { display: none; }
+html.masc-stage #botLog .bub--u { order: -1; align-self: center; max-width: 30rem; padding: 0; background: none; color: #a8a8a3; font-size: 0.98rem; font-style: italic; }
+html.masc-stage #botLog .bub--u::before { content: "\201C"; } html.masc-stage #botLog .bub--u::after { content: "\201D"; }
+html.masc-stage .bot__chips, html.masc-stage .bot__log > a, html.masc-stage .bot__log > div:not(.bub) { width: 100%; max-width: 30rem; align-self: center; text-align: left; }
+html.masc-stage .bot__form { border: 0; padding: 0.6rem 0 max(1rem, env(safe-area-inset-bottom)); gap: 0.5rem; }
+html.masc-stage .bot__form input { background: rgba(20, 20, 20, 0.9); }
+html.masc-stage .bot__mic { width: 3.4rem; height: 3.4rem; background: var(--accent); color: var(--on); border: 0; }
+html.masc-stage .bot__mic.on { box-shadow: 0 0 0 0 rgba(216, 255, 0, 0.6); animation: masc-ring 1.2s ease-out infinite; }
+@keyframes masc-ring { to { box-shadow: 0 0 0 16px rgba(216, 255, 0, 0); } }
+/* the character itself: big, in the middle, above the dimmed page and the panel */
+html.masc-stage .bot-fab.masc { position: fixed; z-index: 60; left: 50%; right: auto; top: var(--stage-y); bottom: auto; width: 6.5rem; height: 6.5rem; translate: -50% -50% !important; opacity: 1; pointer-events: auto; transform: none; transition: none; }
+html.masc-stage .bot-fab.masc.off { opacity: 1; transform: none; pointer-events: auto; }
+html.masc-stage .bot-fab.masc .masc__fig { width: 160%; height: 160%; }
+html.masc-stage .masc-say { display: none; }
+@media (min-width: 761px) { html.masc-stage { --stage-y: clamp(13rem, 33vh, 19rem); } html.masc-stage .bot-fab.masc { width: 8rem; height: 8rem; } html.masc-stage .bot__log { padding-top: calc(var(--stage-y) + 4.5rem); } }
+@media (prefers-reduced-motion: reduce) { html.masc-stage .bot.fxfab-open, html.masc-stage .bot__mic.on { animation: none; } }
