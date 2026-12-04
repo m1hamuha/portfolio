@@ -1295,11 +1295,13 @@
     }
     function speakLast() { var b = $$(".bub--b", log).pop(); if (b) speak(b.textContent); }
     /* live voice (OpenAI Realtime over WebRTC): a natural, fast spoken conversation with the character.
-       The Worker mints a one-minute key; the real key never reaches the page. Without it (404), the browser voice above is used. */
+       The Worker opens the call with its own key and holds the limits (7 minutes a call, pauses, a daily cap); the page
+       only sends its WebRTC offer. Without a key on the Worker, the browser voice above is used. */
     var rt = null, rtOff = !window.RTCPeerConnection || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
     function endLive() {
       if (!rt) return;
-      var s = rt; rt = null; clearTimeout(s.idle); clearTimeout(s.cap);
+      var s = rt; rt = null; clearTimeout(s.idle); clearTimeout(s.cap); clearTimeout(s.wrap);
+      if (s.id) { try { fetch(API.replace(/\/+$/, "") + "/voice/end", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: s.id }) }); } catch (e) {} }
       try { s.dc && s.dc.close(); } catch (e) {}
       try { s.pc.close(); } catch (e) {}
       if (s.mic) s.mic.getTracks().forEach(function (k) { k.stop(); });
@@ -1319,16 +1321,13 @@
       var s = rt = { pc: null }, base = API.replace(/\/+$/, "");
       function bail() { if (rt !== s) return; endLive(); rtOff = true; listen(); }
       function idle() { clearTimeout(s.idle); s.idle = setTimeout(function () { if (rt === s) endLive(); }, 45000); }
-      /* the key first: without one (no OPENAI_API_KEY yet) the mic is not opened twice */
-      var key0 = null;
-      fetch(base + "/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang: lang }) })
-        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-        .then(function (k) { if (!k || !k.key) throw new Error("off"); key0 = k; return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); })
-        .then(function (m) { return [key0, m]; })
-        .then(function (v) {
-        if (rt !== s) { v[1].getTracks().forEach(function (k) { k.stop(); }); return; }
-        var key = v[0] && v[0].key; if (!key) throw new Error("key");
-        s.mic = v[1];
+      /* ask first whether live voice is on, so the mic is not opened twice while the Worker has no key */
+      fetch(base + "/voice/call?probe=1", { method: "POST" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (p) { if (!p || !p.on) throw new Error("off"); return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); })
+        .then(function (m) {
+        if (rt !== s) { m.getTracks().forEach(function (k) { k.stop(); }); return; }
+        s.mic = m;
         var pc = s.pc = new RTCPeerConnection();
         s.audio = document.createElement("audio"); s.audio.autoplay = true; s.audio.hidden = true; document.body.appendChild(s.audio);
         pc.ontrack = function (e) { s.audio.srcObject = e.streams[0]; };
@@ -1372,15 +1371,28 @@
           }
         };
         return pc.createOffer().then(function (o) { return pc.setLocalDescription(o).then(function () { return o; }); }).then(function (o) {
-          return fetch("https://api.openai.com/v1/realtime/calls", { method: "POST", body: o.sdp, headers: { Authorization: "Bearer " + key, "Content-Type": "application/sdp" } });
-        }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then(function (sdp) {
+          return fetch(base + "/voice/call?lang=" + lang, { method: "POST", body: o.sdp, headers: { "Content-Type": "application/sdp" } });
+        }).then(function (r) {
+          if (r.status === 429 || /json/.test(r.headers.get("Content-Type") || "")) return r.json().then(function (j) { var e = new Error("limit"); e.limit = (j && j.limit) || "hour"; throw e; });
+          if (!r.ok) throw new Error(String(r.status));
+          s.id = r.headers.get("X-Call-Id") || ""; s.max = (Number(r.headers.get("X-Call-Max")) || 420) * 1000;
+          return r.text();
+        }).then(function (sdp) {
           if (rt !== s) return;
-          s.cap = setTimeout(function () { if (rt === s) endLive(); }, 300000); /* one call lasts at most five minutes */
+          /* near the limit the character says a warm goodbye and points to the request button; the Worker hangs up at the limit anyway */
+          s.wrap = setTimeout(function () {
+            if (rt !== s || !s.dc || s.dc.readyState !== "open") return;
+            s.dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: "Time is almost over. In one or two short sentences say a warm goodbye and suggest sending Mikhail a request with the button on the screen." }] } }));
+            s.dc.send(JSON.stringify({ type: "response.create" }));
+          }, Math.max(10000, s.max - 40000));
+          s.cap = setTimeout(function () { if (rt === s) { endLive(); say("b", t("bot.timeup")); } }, s.max);
           return pc.setRemoteDescription({ type: "answer", sdp: sdp });
         });
       }).catch(function (err) {
         /* no live voice (no key yet, or blocked): the browser voice answers instead; a refused mic stays refused */
         if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) { endLive(); say("b", t("bot.nomic")); return; }
+        /* a limit: say so kindly and keep typed chat and the request button; no browser-voice loophole around it */
+        if (err && err.limit) { endLive(); voiceMode = false; say("b", t("bot.limit")); return; }
         bail();
       });
     }

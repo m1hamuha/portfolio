@@ -59,6 +59,15 @@ instead of the browser's robotic one. Without it, everything keeps working with 
 2. From this folder: `npx wrangler secret put OPENAI_API_KEY` (paste the key when asked; never into the site or a chat).
 3. `npx wrangler deploy`.
 
-The page asks `POST /voice` for a key that works for one minute and only starts one call; the real key stays in the
-secret. One visitor gets at most 5 calls per 10 minutes, a call ends after 45 seconds of silence or 5 minutes.
-Model and voice can be changed with `RT_MODEL` and `RT_VOICE` in `wrangler.toml`.
+The page sends its WebRTC offer to `POST /voice/call`; the Worker opens the call with the real key (it never reaches
+the page) and keeps the limits in a Durable Object (`VoiceGuard`, created by `wrangler deploy`, free plan is fine):
+
+- one call lasts at most 7 minutes: the Worker hangs it up itself, even if the page is closed or tampered with;
+  40 seconds before that the character says goodbye and points to the request button;
+- one call at a time per visitor; after a call that ran to the limit, a 10-minute pause;
+- at most 3 calls an hour and 15 talk minutes a day per visitor (per IPv4 address or IPv6 /64);
+- all visitors together: 240 minutes a day, a hard cap on spending;
+- a call also ends after 45 seconds of silence.
+
+Change any of them with `CALL_MAX_SEC`, `CALLS_PER_HOUR`, `MINUTES_PER_DAY`, `COOLDOWN_SEC`, `DAILY_MINUTES` in
+`wrangler.toml`; model and voice with `RT_MODEL` and `RT_VOICE`.
