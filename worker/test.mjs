@@ -25,6 +25,19 @@ r = await call(fake('{"reply":"Это стоит 50 € и я гарантиру
 j = await r.json(); ok(!/€|гарант/.test(j.reply) && /страницу/.test(j.reply), "sums and guarantees are cut from the reply");
 ok(!/from €|Germany/.test(systemPrompt("en")), "prompt carries no prices and no country");
 
+/* OpenRouter first when the key is set, Workers AI when it fails */
+const realFetch = globalThis.fetch;
+let seen = null;
+globalThis.fetch = async (url, init) => { seen = { url, init }; return new Response(JSON.stringify({ choices: [{ message: { content: '{"reply":"Начни с бота","niche":"cafe","service":"bot","draft":null}' } }] }), { status: 200 }); };
+r = await call({ ...fake('{"reply":"from cf","niche":null,"service":null,"draft":null}'), OPENROUTER_API_KEY: "k" }, { lang: "ru", messages: [{ role: "user", content: "кафе" }] });
+j = await r.json(); ok(j.niche === "cafe" && /openrouter/.test(seen.url) && seen.init.headers.Authorization === "Bearer k", "OpenRouter answers when the key is set");
+globalThis.fetch = async () => new Response("down", { status: 500 });
+r = await call({ ...fake('{"reply":"from cf","niche":null,"service":null,"draft":null}'), OPENROUTER_API_KEY: "k" }, { lang: "ru", messages: [{ role: "user", content: "кафе" }] });
+j = await r.json(); ok(j.reply === "from cf", "falls back to Workers AI when OpenRouter fails");
+globalThis.fetch = realFetch;
+
+ok(/individually/.test(systemPrompt("ru")) && /cannot be done remotely/.test(systemPrompt("ru")), "prompt offers individual work and refuses only the impossible");
+
 let last = 200; for (let i = 0; i < 14; i++) last = (await call(fake('{"reply":"ok","niche":null,"service":null,"draft":null}'), { lang: "en", messages: [{ role: "user", content: "hi" }] })).status;
 ok(last === 429, "burst guard returns 429");
 process.exit(fail ? 1 : 0);

@@ -38,3 +38,14 @@ Until the address is set, the site uses the built-in word matcher, so nothing br
 ```bash
 node worker/test.mjs
 ```
+
+## Smarter model through OpenRouter (optional, paid by usage)
+
+1. Create a key at https://openrouter.ai/keys and put a few dollars of credit on the account
+   (set a credit limit on the key so it can never spend more).
+2. In a terminal: `cd worker && wrangler secret put OPENROUTER_API_KEY` and paste the key when asked.
+   It is stored encrypted in Cloudflare, never in this repository or on the site.
+3. `wrangler deploy`.
+
+The Worker then asks OpenRouter first (model `qwen/qwen3.6-flash`, change it with `OR_MODEL` in
+`wrangler.toml`) and falls back to free Workers AI if OpenRouter fails or the credit runs out.
