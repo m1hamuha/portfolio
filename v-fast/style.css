@@ -1820,3 +1820,5 @@ html.masc-stage .masc-say { display: none; }
   .hero__prices > summary.hero__chip { margin: 0; display: inline-flex; }
 }
 .hero > .wrap:has(.hero__prices[open]) { position: relative; z-index: 40; }
+/* phones 381-760px: the nav fit only in RU/UA; "Write to me" / "Schreib mir" stuck out of the bar at 390-430px */
+@media (min-width: 381px) and (max-width: 760px) { .nav__bar { gap: 0.45rem; padding-left: 0.7rem; } .nav .btn { padding-inline: 0.75rem; } }
