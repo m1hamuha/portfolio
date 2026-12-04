@@ -1,0 +1,141 @@
+/* v-fast/mascot.js: the assistant as a small winged character instead of a round chat button.
+   It is the same #botFab button (same panel, same place, same dodging), with a character drawn inside.
+   - Scroll: it lags behind the page and flies back with quicker wing beats, so it follows the visitor.
+   - Route change: it vanishes and reappears with a small flash (teleport).
+   - Task page: when the order button comes into view, it flies next to it once and says where to order.
+   - Voice: listening lights the antenna, speaking moves the mouth (events from app.js, "vf:masc").
+   The figure is a stand-in; the 3D model made from the owner's picture replaces .masc__fig later.
+   Reduced motion: no flight, no flapping, no bobbing; the hint still shows next to the button. */
+(function () {
+  "use strict";
+  var D = document, W = window, root = D.documentElement;
+  var fab = D.getElementById("botFab");
+  if (!fab || W.__masc) return;
+  W.__masc = true;
+
+  var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function reduced() { return !!(mq && mq.matches); }
+
+  var SAY = {
+    pay: { ru: "Оформить можно тут", uk: "Оформити можна тут", de: "Hier bestellen", en: "You can order here" }
+  };
+  function lang() { var l = (root.lang || "en").slice(0, 2).toLowerCase(); return SAY.pay[l] ? l : "en"; }
+
+  /* ---------- the figure (stand-in) ---------- */
+  fab.classList.add("masc");
+  fab.insertAdjacentHTML("beforeend",
+    '<svg class="masc__fig" viewBox="-50 -50 100 100" aria-hidden="true">' +
+      '<g class="masc__body">' +
+        '<path class="masc__w masc__w--l" d="M-16 -4 C-34 -22 -48 -14 -46 0 C-44 10 -30 12 -18 6 Z" />' +
+        '<path class="masc__w masc__w--r" d="M16 -4 C34 -22 48 -14 46 0 C44 10 30 12 18 6 Z" />' +
+        '<line class="masc__stem" x1="0" y1="-22" x2="0" y2="-31" />' +
+        '<circle class="masc__ant" cx="0" cy="-34" r="4" />' +
+        '<circle class="masc__head" cx="0" cy="0" r="22" />' +
+        '<g class="masc__eyes"><ellipse cx="-8" cy="-3" rx="3.4" ry="4.6" /><ellipse cx="8" cy="-3" rx="3.4" ry="4.6" /></g>' +
+        '<path class="masc__m" d="M-6 8 Q0 13 6 8" />' +
+      '</g>' +
+    '</svg>');
+  var say = D.createElement("div");
+  say.className = "masc-say";
+  say.hidden = true;
+  say.setAttribute("aria-hidden", "true");
+  D.body.appendChild(say);
+
+  /* ---------- states from the chat (app.js) ---------- */
+  W.addEventListener("vf:masc", function (e) {
+    var d = e.detail || {};
+    if (d.type === "listen") fab.classList.toggle("is-listen", !!d.on);
+    if (d.type === "talk") fab.classList.toggle("is-talk", !!d.on);
+  });
+
+  /* ---------- flight: a spring pulls the figure back to its place ---------- */
+  var x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0, raf = 0, lastY = W.scrollY, target = null, holdT = 0;
+  function base() { var r = fab.getBoundingClientRect(); return { cx: r.left + r.width / 2 - x, cy: r.top + r.height / 2 - y, w: r.width }; }
+  function aim() {
+    if (!target) { tx = 0; ty = 0; return; }
+    var r = target.getBoundingClientRect(), b = base();
+    if (!r.width || r.bottom < 0 || r.top > innerHeight) { land(); return; }
+    var px = r.left - b.w * 0.75, py = r.top + r.height / 2;
+    if (px < b.w * 0.6) { px = r.right - b.w * 0.7; py = r.top - b.w * 0.8; } /* no room on the left (phone): over the right end of it */
+    tx = px - b.cx; ty = py - b.cy;
+  }
+  function step() {
+    raf = 0;
+    aim();
+    vx = (vx + (tx - x) * 0.07) * 0.8;
+    vy = (vy + (ty - y) * 0.07) * 0.8;
+    x += vx; y += vy;
+    var speed = Math.min(1, Math.hypot(vx, vy) / 14);
+    fab.style.translate = x.toFixed(1) + "px " + y.toFixed(1) + "px";
+    fab.style.setProperty("--tilt", Math.max(-18, Math.min(18, vx * 1.2)).toFixed(1) + "deg");
+    fab.style.setProperty("--flap", (0.9 - speed * 0.7).toFixed(2) + "s");
+    placeSay();
+    if (Math.abs(tx - x) > 0.4 || Math.abs(ty - y) > 0.4 || Math.abs(vx) > 0.05 || Math.abs(vy) > 0.05) raf = requestAnimationFrame(step);
+    else { x = tx; y = ty; fab.style.translate = target || x || y ? x + "px " + y + "px" : ""; fab.style.removeProperty("--tilt"); fab.style.removeProperty("--flap"); }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(step); }
+
+  W.addEventListener("scroll", function () {
+    var dy = W.scrollY - lastY; lastY = W.scrollY;
+    if (reduced() || target) { if (target) kick(); return; }
+    /* the page carries it a little, then it flies back to its place */
+    y = Math.max(-70, Math.min(70, y - dy * 0.35));
+    kick();
+  }, { passive: true });
+
+  /* ---------- a short line next to the figure ---------- */
+  function placeSay() {
+    if (say.hidden) return;
+    var r = fab.getBoundingClientRect(), w = say.offsetWidth, h = say.offsetHeight;
+    var left = r.left - w - 10, top = r.top + r.height / 2 - h / 2;
+    /* phones: the line goes above the figure, so it never covers the line it is next to */
+    if (innerWidth < 600) { left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)); top = r.top - h - 4; }
+    else if (left < 8) { left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)); top = r.top - h - 10; }
+    say.style.left = left + "px"; say.style.top = Math.max(8, top) + "px";
+  }
+  function show(text, ms) {
+    say.textContent = text; say.hidden = false; placeSay();
+    requestAnimationFrame(function () { say.classList.add("on"); placeSay(); });
+    clearTimeout(holdT); holdT = setTimeout(land, ms);
+  }
+  function land() {
+    clearTimeout(holdT); target = null;
+    say.classList.remove("on");
+    setTimeout(function () { if (!say.classList.contains("on")) say.hidden = true; }, 300);
+    kick();
+  }
+
+  /* ---------- task page: point at the order button once per visit of that page ---------- */
+  var io = null, pointed = {};
+  function watchOrder() {
+    if (io) { io.disconnect(); io = null; }
+    var btn = D.getElementById("l3order"), page = D.getElementById("l3");
+    if (!btn || !page || page.hidden || !("IntersectionObserver" in W)) return;
+    var key = location.hash;
+    io = new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      if (!e.isIntersecting || pointed[key] || !D.getElementById("bot").hidden) return;
+      pointed[key] = true; io.disconnect(); io = null;
+      setTimeout(function () {
+        if (!D.getElementById("bot").hidden) return;
+        if (!reduced()) { target = btn; kick(); }
+        show(SAY.pay[lang()], 3800);
+      }, 500);
+    }, { threshold: 0.9 });
+    io.observe(btn);
+  }
+
+  /* ---------- route change: teleport ---------- */
+  function teleport() {
+    land();
+    if (reduced()) { watchOrder(); return; }
+    fab.classList.remove("is-tp"); void fab.offsetWidth; fab.classList.add("is-tp");
+    setTimeout(function () { fab.classList.remove("is-tp"); }, 700);
+    setTimeout(watchOrder, 600);
+  }
+  W.addEventListener("hashchange", teleport);
+  W.addEventListener("vf:route", function () { setTimeout(watchOrder, 600); });
+  fab.addEventListener("click", land);
+  W.addEventListener("resize", function () { if (target) kick(); else placeSay(); });
+  setTimeout(watchOrder, 800);
+})();

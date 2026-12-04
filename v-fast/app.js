@@ -1226,7 +1226,7 @@
         .then(function (j) {
           clearTimeout(to); wait.remove();
           if (!j || typeof j.reply !== "string") throw new Error("bad");
-          say("b", j.reply); hist.push({ role: "assistant", content: j.reply });
+          say("b", j.reply); hist.push({ role: "assistant", content: j.reply }); speak(j.reply);
           if (j.service && (j.niche || F.sv && F.sv[j.service])) {
             link(taskHref(j.niche, j.service), function () { return t("sv." + j.service + ".h") + (j.niche ? ", " + t("n." + j.niche) : ""); });
             priceLine(j.service);
@@ -1236,10 +1236,10 @@
             showDraft(j.draft);
           }
         })
-        .catch(function () { clearTimeout(to); wait.remove(); local(text); });
+        .catch(function () { clearTimeout(to); wait.remove(); local(text); speakLast(); });
     }
     var answered = false;
-    function answer(text) { answered = true; $$(".bot__chips", log).forEach(function (x) { x.remove(); }); if (API) ask(text); else local(text); }
+    function answer(text) { answered = true; $$(".bot__chips", log).forEach(function (x) { x.remove(); }); if (API) ask(text); else { local(text); speakLast(); } }
     /* phones: a real backdrop; a tap on it closes the panel and never reaches the page below */
     var back = document.createElement("div"); back.className = "bot-back"; back.hidden = true; back.setAttribute("aria-hidden", "true");
     box.parentNode.insertBefore(back, box);
@@ -1252,33 +1252,62 @@
     window.addEventListener("vf:route", function () { if (!answered && !box.hidden) chips(); });
     relocWall = (function (old) { return function () { old(); if (!box.hidden && $(".bot__chips", log)) chips(); }; })(relocWall);
     $("#botHuman").addEventListener("click", function () { close(); });
-    function close() { box.hidden = true; back.hidden = true; fab.setAttribute("aria-expanded", "false"); fab.classList.remove("on"); stopMic(); }
-    fab.addEventListener("click", function () { box.hidden ? open() : close(); });
+    function close() { box.hidden = true; back.hidden = true; fab.setAttribute("aria-expanded", "false"); fab.classList.remove("on"); voiceMode = false; hush(); stopMic(); }
+    /* voice first: opening the assistant starts listening at once, so a visitor can just talk */
+    fab.addEventListener("click", function () { if (box.hidden) { open(); if (SR && !hot) listen(); } else close(); });
     $("#botClose").addEventListener("click", close);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var v = inp.value.trim(); if (!v) return;
+      voiceMode = false; hush();
       say("u", v); inp.value = ""; answer(v);
     });
     /* voice */
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, hot = false;
     var CODES = { en: "en-US", de: "de-DE", uk: "uk-UA", ru: "ru-RU" };
-    function stopMic() { hot = false; mic.classList.remove("on"); if (rec) { try { rec.stop(); } catch (e) {} } }
-    mic.addEventListener("click", function () {
+    function masc(type, on) { try { window.dispatchEvent(new CustomEvent("vf:masc", { detail: { type: type, on: on } })); } catch (e) {} }
+    function stopMic() { hot = false; mic.classList.remove("on"); masc("listen", false); if (rec) { try { rec.stop(); } catch (e) {} } }
+    /* a visitor who spoke hears the answer, and then the assistant listens again: a conversation, not a form */
+    var synth = window.speechSynthesis, voiceMode = false;
+    function hush() { if (synth) { try { synth.cancel(); } catch (e) {} } masc("talk", false); }
+    function voiceFor(code) {
+      var vs = synth ? synth.getVoices() : [], l2 = code.slice(0, 2);
+      return vs.filter(function (v) { return v.lang === code; })[0] || vs.filter(function (v) { return (v.lang || "").slice(0, 2) === l2; })[0] || null;
+    }
+    function speak(text) {
+      if (!voiceMode || !synth || !text || !window.SpeechSynthesisUtterance) return;
+      try {
+        synth.cancel();
+        var u = new SpeechSynthesisUtterance(text), code = CODES[lang] || "en-US", v = voiceFor(code);
+        u.lang = code; if (v) u.voice = v; u.rate = 1.05;
+        u.onstart = function () { masc("talk", true); };
+        u.onend = u.onerror = function () {
+          masc("talk", false);
+          if (voiceMode && !box.hidden && SR && !hot) setTimeout(function () { if (voiceMode && !box.hidden && !hot) listen(); }, 250);
+        };
+        synth.speak(u);
+      } catch (e) { masc("talk", false); }
+    }
+    function speakLast() { var b = $$(".bub--b", log).pop(); if (b) speak(b.textContent); }
+    function listen() {
       if (!SR) { say("b", t("bot.nomic")); return; }
-      if (hot) { stopMic(); return; }
+      hush();
       rec = new SR(); rec.lang = CODES[lang] || "en-US"; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
       var finalText = "";
       rec.onresult = function (e) {
         var s = ""; for (var i = e.resultIndex; i < e.results.length; i++) { s += e.results[i][0].transcript; if (e.results[i].isFinal) finalText = s; }
         inp.value = s;
       };
-      rec.onend = function () { var v = (finalText || inp.value).trim(); hot = false; mic.classList.remove("on"); inp.placeholder = t("bot.ph"); if (v) { say("u", v); inp.value = ""; answer(v); } };
-      rec.onerror = function () { hot = false; mic.classList.remove("on"); inp.placeholder = t("bot.ph"); };
-      hot = true; mic.classList.add("on"); inp.placeholder = t("bot.listen");
-      try { rec.start(); } catch (e) { hot = false; mic.classList.remove("on"); }
-    });
+      rec.onend = function () {
+        var v = (finalText || inp.value).trim(); hot = false; mic.classList.remove("on"); masc("listen", false); inp.placeholder = t("bot.ph");
+        if (v) { voiceMode = true; say("u", v); inp.value = ""; answer(v); }
+      };
+      rec.onerror = function () { hot = false; mic.classList.remove("on"); masc("listen", false); inp.placeholder = t("bot.ph"); };
+      hot = true; mic.classList.add("on"); masc("listen", true); inp.placeholder = t("bot.listen");
+      try { rec.start(); } catch (e) { hot = false; mic.classList.remove("on"); masc("listen", false); }
+    }
+    mic.addEventListener("click", function () { if (hot) { stopMic(); return; } listen(); });
   })();
 
   /* spotlight border: the card edge brightens where the cursor is */
