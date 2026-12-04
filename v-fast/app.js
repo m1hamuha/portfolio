@@ -1224,25 +1224,33 @@
     }
     function local(text) {
       var pn = painOf(text); if (pn) { pain(pn); return; }
-      var ts = toks(text), n = best(ts, NKT), sid = best(ts, SKT), pay = score(ts, PAY) > 0;
+      /* "salary" is not "pay": зарплата must not trigger the payment answer */
+      var noSal = text.replace(/зарплат\S*|заробітн\S*|gehalt\S*|salar\S*|payroll/gi, " ");
+      var ts = toks(text), n = best(ts, NKT), sid = best(ts, SKT), pay = score(toks(noSal), PAY) > 0;
+      /* answering messages is the chat assistant, even when Instagram is named */
+      if (sid === "social" && /отвеч|ответ|відпов|antwort|reply|answer|respond/i.test(text)) sid = "bot";
       /* a team or a company without a named task: the company page */
       if (!sid && (!n || n === "office") && score(ts, FKT) > 0) { sayK("bot.found"); link("#/firm", function () { return t("firm.nav"); }); return; }
       if (sid) {
         sayK("bot.found");
         link(taskHref(n, sid), function () { return t("sv." + sid + ".h") + (n ? ", " + t("n." + n) : ""); });
         if (pay) priceLine(sid);
-        if (/плат|оплат|zahl|pay|paypal|крипт|krypto|crypto/i.test(text)) sayK("bot.pay.short");
+        if (/плат|оплат|zahl|pay|paypal|крипт|krypto|crypto/i.test(noSal)) sayK("bot.pay.short");
       } else if (n) {
         sayK("bot.niche");
         (F.niches[n] || []).slice(0, 3).forEach(function (r) { link("#/for/" + n + "/" + r[0], function () { return t("sv." + r[0] + ".h"); }); });
-      } else if (pay && /сколько|стоит|цен|скільки|кошту|ціна|kostet|preis|price|cost|much/i.test(text) && !/плат|оплат|zahl|pay/i.test(text)) {
+      } else if (pay && /сколько|стоит|цен|скільки|кошту|ціна|kostet|preis|price|cost|much/i.test(noSal) && !/плат|оплат|zahl|pay/i.test(noSal)) {
         sayK("bot.price"); chips(); var cw = $(".bot__chips", log); if (cw) { log.appendChild(cw); log.scrollTop = log.scrollHeight; }
-      } else if (/плат|оплат|zahl|pay|paypal|крипт|krypto|crypto|наличн|готівк|\bbar\b|cash|überweis|перевод|переказ|transfer/i.test(text)) {
+      } else if (/плат|оплат|zahl|pay|paypal|крипт|krypto|crypto|наличн|готівк|\bbar\b|cash|überweis|перевод|переказ|transfer/i.test(noSal)) {
         sayK("bot.pay"); showDraft(draftFor(text), text);
       } else {
-        sayK("bot.draft"); showDraft(draftFor(text), text);
+        /* not understood: first ask once more with the choices, then offer the job done individually, with a ready message */
+        misses++;
+        if (misses < 2) { sayK("bot.more"); chips(); var mw = $(".bot__chips", log); if (mw) { log.appendChild(mw); log.scrollTop = log.scrollHeight; } }
+        else { sayK("bot.custom"); link(taskHref(ctxNiche, "custom"), function () { return t("sv.custom.h"); }); showDraft(draftFor(text), text); }
       }
     }
+    var misses = 0;
     /* with an AI address set, the model understands any wording; if it is down, the local matcher answers */
     var meta = $('meta[name="chat-api"]'), API = meta ? meta.getAttribute("content") : "", hist = [];
     function ask(text) {
