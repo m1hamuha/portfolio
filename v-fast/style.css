@@ -1487,49 +1487,15 @@ h1, h2, h3, .svc__h, .l3__line, .cc h3, .card h3 { letter-spacing: -0.012em; wor
 /* the hero never scrolls sideways (focus on a card could scroll an overflow:hidden box) */
 .hero { overflow: clip; }
 #work { overflow: clip; overflow-clip-margin: 0; }
-/* headline + picture */
-.fxh { display: flex; align-items: center; justify-content: center; gap: clamp(1rem, 2vw, 2rem); margin: 0 auto; max-width: 100%; }
-.fxh__t { min-width: 0; flex: 0 1 auto; text-align: left; }
-.hero .fxh__t h1 { margin: 0; max-width: none; }
-.fxh__t .hero__ask { margin-bottom: 0; }
-.fxh__t .hero__chip { margin-left: 0.5rem; font-size: max(13px, 0.72em); }
-.hchat { flex: none; width: 17rem; display: flex; flex-direction: column; gap: 0.45rem; font-family: var(--f-body); font-size: max(15px, 0.95rem); line-height: 1.3; text-align: left; text-shadow: none; }
-.hchat p { margin: 0; }
-.hchat time { font-size: max(13px, 0.8rem); font-variant-numeric: tabular-nums; }
-.hchat__in { align-self: flex-start; max-width: 92%; display: flex; flex-direction: column; gap: 0.2rem; }
-.hchat__who { display: flex; gap: 0.5rem; align-items: baseline; font-size: max(13px, 0.8rem); color: #a8a8a8; }
-.hchat__who b { font-weight: 600; color: #a8a8a8; }
-.hchat__b { padding: 0.5rem 0.8rem; border-radius: 1rem; }
-.hchat__in .hchat__b { background: #262626; color: #f2f2f2; border-bottom-left-radius: 0.3rem; }
-.hchat__slot { position: relative; display: grid; }
-.hchat__slot > * { grid-area: 1 / 1; }
-.hchat__wait { align-self: start; justify-self: start; padding-left: 0.8rem; color: var(--loss); font-weight: 600; visibility: hidden; }
-.hchat__out { justify-self: end; max-width: 92%; display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; }
-.hchat__out .hchat__b { border: 1.5px solid var(--accent); color: var(--accent); background: #15170c; border-bottom-right-radius: 0.3rem; }
-.hchat__out time { color: var(--accent); }
-.hchat__sweep { position: absolute; top: -0.3rem; bottom: -0.3rem; left: 0; width: 3px; margin-left: -1.5px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 14px 2px rgba(216, 255, 0, 0.55); opacity: 0; pointer-events: none; }
-.hchat.is-start .hchat__wait { visibility: visible; opacity: 0; }
-.hchat.is-start .hchat__out { clip-path: inset(0 100% 0 0); }
-@media (min-width: 761px) { .fxh { align-items: center; } }
+/* headline: one centered column (the chat picture is gone; the assistant character will sit by the chat button) */
 @media (min-width: 1100px) and (min-height: 600px) {
-  .at-home .hero .fxh__t h1 { font-size: min(3.2rem, 3vw); line-height: 1.08; max-width: 19em; }
-  .at-home .fxh__t .hero__ask { margin-top: 0.9rem; }
+  .at-home .hero h1 { font-size: min(3.2rem, 3vw); line-height: 1.08; max-width: 21em; text-wrap: balance; }
+  .at-home .hero__ask { margin-top: 0.9rem; }
 }
 @media (max-width: 760px) {
-  .fxh { flex-direction: column; align-items: stretch; gap: 0.7rem; margin-top: 0.4rem; }
-  .fxh__t { display: contents; }
-  .fxh__t h1 { order: 1; }
-  .hchat { order: 2; width: auto; max-width: 22rem; font-size: 15px; gap: 0.35rem; }
-  .fxh__t .hero__ask { order: 3; margin-top: 0; }
-  .hero .fxh__t h1 { font-size: clamp(1.2rem, 5.4vw, 1.45rem); line-height: 1.12; }
-  .fxh__t .hero__ask { font-size: 1.02rem; }
-  .fxh__t .hero__chip { display: inline-flex; margin: 0 0 0 0.5rem; }
-  .hchat__b { padding: 0.4rem 0.7rem; }
-  .hchat__in { flex-direction: row; align-items: flex-end; gap: 0.5rem; max-width: 100%; }
-  .hchat__who b { display: none; }
-  .hchat__in .hchat__who { order: 2; }
-  .hchat__out { flex-direction: row-reverse; align-items: flex-end; gap: 0.5rem; max-width: 100%; }
-  .hchat__out .hchat__b { max-width: 15rem; }
+  .at-home .hero h1 { font-size: clamp(1.3rem, 6vw, 1.5rem); line-height: 1.12; text-wrap: balance; }
+  .hero__ask { font-size: 1.02rem; }
+  .hero__chip { display: inline-flex; margin: 0 0 0 0.5rem; }
 }
 /* home business cards: no icon row, no rings, no orbit dot, no pop. One static loss line. */
 #work .cc__art::before, #work .cc__art::after { content: none; animation: none; }
@@ -1539,8 +1505,6 @@ h1, h2, h3, .svc__h, .l3__line, .cc h3, .card h3 { letter-spacing: -0.012em; wor
 
 /* ===== slice 1 review: the home headline does not sweep (the hero picture is the one story on this screen) ===== */
 .hero h1 mark { animation: none; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--accent); }
-/* the hero picture sits above the fixed 3D background, so no particle drifts over its text */
-.hchat { position: relative; z-index: 1; }
 
 /* ===== slice 2: business page. No pictogram strips, no rings, no pulses. One short still loss line per
    task card; only the advised card changes once, loss to gain (fx/glyphs.js). ===== */
