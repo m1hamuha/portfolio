@@ -1797,6 +1797,12 @@ html.masc-stage .masc-say { display: none; }
 @media (hover: hover) { .lang button[aria-pressed="false"]:hover { background: rgba(216, 255, 0, 0.14); color: var(--ink); } }
 @media (max-width: 430px) { .lang::before { width: 0.95rem; height: 0.95rem; margin: 0 0 0 0.3rem; } .lang button { min-width: 1.75rem; padding-inline: 0.2rem; } }
 @media (max-width: 380px) { .lang::before { display: none; } }
+.masc-say.is-muted { opacity: 0 !important; }
+
+/* several solutions to one pain: a compact grid like the first choices */
+.bot__opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.45rem; }
+.bot__opts .bot__go { min-width: 0; justify-content: space-between; padding: 0.65rem 0.7rem 0.65rem 0.85rem; gap: 0.35rem; font-size: 0.9rem; }
+button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 /* opened steps on a phone: name above its text, so the text gets the full width instead of a narrow column */
 @media (max-width: 760px) {
   .l3steps.open li { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; row-gap: 0.2rem; align-items: start; }

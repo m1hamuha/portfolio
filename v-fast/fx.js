@@ -1465,7 +1465,7 @@
   var fab = D.getElementById("botFab"), dodgeT = 0;
   function dodge() {
     dodgeT = 0;
-    if (!active || !fab || !fab.offsetWidth) return;
+    if (!active || !fab || !fab.offsetWidth || fab.classList.contains("is-point")) return;
     var box = D.getElementById("bot"); if (box && !box.hidden) return;
     var f = fab.getBoundingClientRect();
     var hit = [orb, wait, bub].some(function (e) {
