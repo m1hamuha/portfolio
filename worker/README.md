@@ -49,3 +49,16 @@ node worker/test.mjs
 
 The Worker then asks OpenRouter first (model `qwen/qwen3.6-flash`, change it with `OR_MODEL` in
 `wrangler.toml`) and falls back to free Workers AI if OpenRouter fails or the credit runs out.
+
+## Live voice through OpenAI Realtime (optional, paid by usage)
+
+With this on, the character talks back in a natural, fast voice (speech to speech, about half a second)
+instead of the browser's robotic one. Without it, everything keeps working with the browser voice.
+
+1. Create a key at https://platform.openai.com/api-keys and put a monthly limit on the project.
+2. From this folder: `npx wrangler secret put OPENAI_API_KEY` (paste the key when asked; never into the site or a chat).
+3. `npx wrangler deploy`.
+
+The page asks `POST /voice` for a key that works for one minute and only starts one call; the real key stays in the
+secret. One visitor gets at most 5 calls per 10 minutes, a call ends after 45 seconds of silence or 5 minutes.
+Model and voice can be changed with `RT_MODEL` and `RT_VOICE` in `wrangler.toml`.

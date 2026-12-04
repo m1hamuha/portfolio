@@ -9,3 +9,5 @@ binding = "AI"
 ALLOW_ORIGIN = "https://m1hamuha.github.io"
 # MODEL = "@cf/google/gemma-3-12b-it"
 # OR_MODEL = "qwen/qwen3.6-flash"   # OpenRouter model; the key itself goes in a secret: wrangler secret put OPENROUTER_API_KEY
+# RT_MODEL = "gpt-realtime-mini"   # live voice; key: wrangler secret put OPENAI_API_KEY
+# RT_VOICE = "marin"                # OpenAI voice: marin, cedar, coral, shimmer, ...

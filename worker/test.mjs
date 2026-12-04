@@ -41,6 +41,18 @@ ok(/individually/.test(systemPrompt("ru")) && /cannot be done remotely/.test(sys
 r = await call({ AI: { run: async () => ({ response: { reply: "Сделаем под тебя", niche: "other", service: null, draft: null } }) }, ALLOW_ORIGIN: "https://m1hamuha.github.io" }, { lang: "ru", messages: [{ role: "user", content: "клуб" }] });
 j = await r.json(); ok(j.reply === "Сделаем под тебя", "an already parsed object from the model is read, not printed as [object Object]");
 
+/* live voice: a short-lived key only, minted with the server's secret */
+const voice = (env, ip = "2.2.2.2") => worker.fetch(new Request("https://w.test/voice", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://m1hamuha.github.io", "CF-Connecting-IP": ip }, body: JSON.stringify({ lang: "ru" }) }), env);
+r = await voice({ ALLOW_ORIGIN: "https://m1hamuha.github.io" }); ok(r.status === 200 && (await r.json()).off === true, "voice is off without OPENAI_API_KEY");
+globalThis.fetch = async (url, init) => { seen = { url, init }; return new Response(JSON.stringify({ value: "ek_test", expires_at: 9 }), { status: 200 }); };
+r = await voice({ ALLOW_ORIGIN: "https://m1hamuha.github.io", OPENAI_API_KEY: "sk-secret" }); j = await r.json();
+const sent = JSON.parse(seen.init.body);
+ok(j.key === "ek_test" && !JSON.stringify(j).includes("sk-secret"), "voice returns the ephemeral key, never the real one");
+ok(/realtime\/client_secrets/.test(seen.url) && sent.session.model === "gpt-realtime-mini" && sent.session.tools[0].name === "show_solution" && /Russian/.test(sent.session.instructions) && /show_solution/.test(sent.session.instructions), "voice session carries model, tool and spoken prompt");
+let vs = 200; for (let i = 0; i < 6; i++) vs = (await voice({ ALLOW_ORIGIN: "https://m1hamuha.github.io", OPENAI_API_KEY: "k" }, "3.3.3.3")).status;
+ok(vs === 429, "voice keys are rate limited per visitor");
+globalThis.fetch = realFetch;
+
 let last = 200; for (let i = 0; i < 14; i++) last = (await call(fake('{"reply":"ok","niche":null,"service":null,"draft":null}'), { lang: "en", messages: [{ role: "user", content: "hi" }] })).status;
 ok(last === 429, "burst guard returns 429");
 process.exit(fail ? 1 : 0);
