@@ -43,7 +43,15 @@
       "hr.role": "Who you need", "hr.hours": "Days and hours", "hr.pay": "Pay", "hr.old": "Your ad now", "hr.oldt": "Staff needed. Call us.", "hr.new": "The ad after", "hr.form": "Apply: a short form, 3 questions, 2 minutes", "hr.m": "How clear the ad is",
       "hr.d.role": "Shop assistant", "hr.d.hours": "Tue to Sat, 10:00 to 18:00", "hr.d.pay": "€15 an hour",
       "dc.s": "Change the amounts. The quote is counted and ready to send as a PDF.",
-      "dc.q": "Quote", "dc.client": "Client", "dc.cn": "Ms Lang", "dc.total": "Total", "dc.pdf": "Make the PDF", "dc.ready": "The PDF is ready to send on WhatsApp or by email.", "dc.qty": "qty", "dc.extra": "Visit and consultation"
+      "dc.q": "Quote", "dc.client": "Client", "dc.cn": "Ms Lang", "dc.total": "Total", "dc.pdf": "Make the PDF", "dc.ready": "The PDF is ready to send on WhatsApp or by email.", "dc.qty": "qty", "dc.extra": "Visit and consultation",
+      "rep.s": "This is what piles up in a week. Press the button and see the table gather it by itself.",
+      "rep.go": "The week is over: build the report", "rep.when": "Sunday, 20:00 · to your WhatsApp", "rep.sum": "Your week is ready:", "rep.more": "Everything else is in the table.", "rep.done": "You counted nothing and copied nothing.",
+      "hr.s": "The ad is up with a short form. Answers come in and the table sorts them by your rules.",
+      "hr.live": "Your ad, online", "hr.rule": "Your rules: at least a year of experience · can work Saturdays · can start within 2 weeks",
+      "hr.go": "A week passes: answers come in", "hr.call": "Call", "hr.got": "Forms received", "hr.tocall": "worth a call",
+      "hr.c": [["Lena", "3 years · Saturdays yes · starts now", 1], ["Peter", "no experience · weekdays only", 0, "No Saturdays"], ["Irina", "1 year · Saturdays yes · in a week", 1], ["Mark", "5 years · starts in 2 months", 0, "Too late"], ["Anya", "no experience · Saturdays yes", 0, "No experience"]],
+      "dc.s": "This is the note you have. One press, and it becomes a tidy quote ready to send.",
+      "dc.have": "What you have", "dc.make": "Make the quote", "dc.terms": "Payment within 14 days · bank transfer or PayPal · valid for 30 days", "dc.ready": "Ready in a few seconds: the PDF goes to the client on WhatsApp or by email."
     },
     de: {
       h: "Probier es selbst", ex: "Beispiel. Nichts wird irgendwohin gesendet.", own: "Für dein Geschäft richte ich es genauso ein, mit deinen Namen und Preisen.",
@@ -80,7 +88,15 @@
       "hr.role": "Wen du suchst", "hr.hours": "Tage und Zeiten", "hr.pay": "Bezahlung", "hr.old": "Deine Anzeige jetzt", "hr.oldt": "Mitarbeiter gesucht. Ruf an.", "hr.new": "Die Anzeige danach", "hr.form": "Bewerben: kurzes Formular, 3 Fragen, 2 Minuten", "hr.m": "Wie klar die Anzeige ist",
       "hr.d.role": "Verkäufer im Laden", "hr.d.hours": "Di bis Sa, 10:00 bis 18:00", "hr.d.pay": "15 € pro Stunde",
       "dc.s": "Ändere die Beträge. Das Angebot rechnet sich selbst und ist als PDF bereit.",
-      "dc.q": "Angebot", "dc.client": "Kunde", "dc.cn": "Frau Lang", "dc.total": "Summe", "dc.pdf": "PDF erstellen", "dc.ready": "Das PDF ist bereit für WhatsApp oder E-Mail.", "dc.qty": "Menge", "dc.extra": "Anfahrt und Beratung"
+      "dc.q": "Angebot", "dc.client": "Kunde", "dc.cn": "Frau Lang", "dc.total": "Summe", "dc.pdf": "PDF erstellen", "dc.ready": "Das PDF ist bereit für WhatsApp oder E-Mail.", "dc.qty": "Menge", "dc.extra": "Anfahrt und Beratung",
+      "rep.s": "Das sammelt sich in einer Woche an. Drück den Knopf und sieh, wie die Tabelle es selbst zusammenträgt.",
+      "rep.go": "Die Woche ist vorbei: Bericht erstellen", "rep.when": "Sonntag, 20:00 · in dein WhatsApp", "rep.sum": "Deine Woche ist fertig:", "rep.more": "Alles andere steht in der Tabelle.", "rep.done": "Du hast nichts gerechnet und nichts abgeschrieben.",
+      "hr.s": "Die Anzeige ist online, mit kurzem Formular. Antworten kommen rein und die Tabelle sortiert sie nach deinen Regeln.",
+      "hr.live": "Deine Anzeige, online", "hr.rule": "Deine Regeln: mindestens ein Jahr Erfahrung · samstags möglich · Start in 2 Wochen",
+      "hr.go": "Eine Woche vergeht: Antworten kommen", "hr.call": "Anrufen", "hr.got": "Formulare", "hr.tocall": "lohnt ein Anruf",
+      "hr.c": [["Lena", "3 Jahre · samstags ja · sofort", 1], ["Peter", "keine Erfahrung · nur werktags", 0, "Kein Samstag"], ["Irina", "1 Jahr · samstags ja · in einer Woche", 1], ["Mark", "5 Jahre · Start in 2 Monaten", 0, "Zu spät"], ["Anja", "keine Erfahrung · samstags ja", 0, "Keine Erfahrung"]],
+      "dc.s": "Das ist deine Notiz. Ein Klick, und daraus wird ein sauberes Angebot zum Versenden.",
+      "dc.have": "Was du hast", "dc.make": "Angebot erstellen", "dc.terms": "Zahlung in 14 Tagen · Überweisung oder PayPal · gültig 30 Tage", "dc.ready": "In Sekunden fertig: das PDF geht per WhatsApp oder E-Mail an den Kunden."
     },
     uk: {
       h: "Спробуй сам", ex: "Приклад. Нічого нікуди не надсилається.", own: "Для твого бізнесу налаштую так само, з твоїми іменами й цінами.",
@@ -117,7 +133,15 @@
       "hr.role": "Кого шукаєш", "hr.hours": "Дні й години", "hr.pay": "Оплата", "hr.old": "Твоє оголошення зараз", "hr.oldt": "Потрібен працівник. Дзвоніть.", "hr.new": "Оголошення після", "hr.form": "Відгукнутися: коротка анкета, 3 питання, 2 хвилини", "hr.m": "Наскільки зрозуміле оголошення",
       "hr.d.role": "Продавець у магазин", "hr.d.hours": "Вт–Сб, з 10:00 до 18:00", "hr.d.pay": "15 € на годину",
       "dc.s": "Зміни суми. Кошторис рахується сам і готовий до відправки у PDF.",
-      "dc.q": "Кошторис", "dc.client": "Клієнт", "dc.cn": "пані Ланг", "dc.total": "Разом", "dc.pdf": "Зробити PDF", "dc.ready": "PDF готовий до відправки у WhatsApp чи поштою.", "dc.qty": "к-сть", "dc.extra": "Виїзд і консультація"
+      "dc.q": "Кошторис", "dc.client": "Клієнт", "dc.cn": "пані Ланг", "dc.total": "Разом", "dc.pdf": "Зробити PDF", "dc.ready": "PDF готовий до відправки у WhatsApp чи поштою.", "dc.qty": "к-сть", "dc.extra": "Виїзд і консультація",
+      "rep.s": "Ось що збирається за тиждень. Натисни кнопку й подивись, як таблиця сама все збере.",
+      "rep.go": "Тиждень минув: зібрати звіт", "rep.when": "Неділя, 20:00 · тобі у WhatsApp", "rep.sum": "Тиждень готовий:", "rep.more": "Решта в таблиці.", "rep.done": "Ти нічого не рахував і не переписував.",
+      "hr.s": "Оголошення висить із короткою анкетою. Відповіді приходять, а таблиця сама сортує їх за твоїми правилами.",
+      "hr.live": "Твоє оголошення онлайн", "hr.rule": "Твої правила: досвід від року · може в суботу · вийде протягом 2 тижнів",
+      "hr.go": "Минув тиждень: прийшли анкети", "hr.call": "Дзвонити", "hr.got": "Анкет", "hr.tocall": "варто подзвонити",
+      "hr.c": [["Олена", "3 роки · субота так · одразу", 1], ["Петро", "без досвіду · лише будні", 0, "Без субот"], ["Ірина", "1 рік · субота так · за тиждень", 1], ["Марко", "5 років · вийде за 2 місяці", 0, "Запізно"], ["Аня", "без досвіду · субота так", 0, "Немає досвіду"]],
+      "dc.s": "Ось твоя записка. Одне натискання, і з неї виходить акуратний кошторис для відправки.",
+      "dc.have": "Що в тебе є", "dc.make": "Зробити кошторис", "dc.terms": "Оплата протягом 14 днів · переказ або PayPal · діє 30 днів", "dc.ready": "Готово за кілька секунд: PDF іде клієнту у WhatsApp чи поштою."
     },
     ru: {
       h: "Попробуй сам", ex: "Пример. Ничего никуда не отправляется.", own: "Для твоего бизнеса настрою так же, с твоими именами и ценами.",
@@ -154,12 +178,19 @@
       "hr.role": "Кого ищешь", "hr.hours": "Дни и часы", "hr.pay": "Оплата", "hr.old": "Твоё объявление сейчас", "hr.oldt": "Нужен сотрудник. Звоните.", "hr.new": "Объявление после", "hr.form": "Откликнуться: короткая анкета, 3 вопроса, 2 минуты", "hr.m": "Насколько понятно объявление",
       "hr.d.role": "Продавец в магазин", "hr.d.hours": "Вт–Сб, с 10:00 до 18:00", "hr.d.pay": "15 € в час",
       "dc.s": "Поменяй суммы. Смета считается сама и готова к отправке в PDF.",
-      "dc.q": "Смета", "dc.client": "Клиент", "dc.cn": "г-жа Ланг", "dc.total": "Итого", "dc.pdf": "Сделать PDF", "dc.ready": "PDF готов к отправке в WhatsApp или по почте.", "dc.qty": "кол-во", "dc.extra": "Выезд и консультация"
+      "dc.q": "Смета", "dc.client": "Клиент", "dc.cn": "г-жа Ланг", "dc.total": "Итого", "dc.pdf": "Сделать PDF", "dc.ready": "PDF готов к отправке в WhatsApp или по почте.", "dc.qty": "кол-во", "dc.extra": "Выезд и консультация",
+      "rep.s": "Вот что копится за неделю. Нажми кнопку и посмотри, как таблица сама всё соберёт.",
+      "rep.go": "Неделя прошла: собрать отчёт", "rep.when": "Воскресенье, 20:00 · тебе в WhatsApp", "rep.sum": "Неделя готова:", "rep.more": "Остальное в таблице.", "rep.done": "Ты ничего не считал и не переписывал.",
+      "hr.s": "Объявление висит с короткой анкетой. Ответы приходят, а таблица сама сортирует их по твоим правилам.",
+      "hr.live": "Твоё объявление онлайн", "hr.rule": "Твои правила: опыт от года · может по субботам · выйдет в течение 2 недель",
+      "hr.go": "Прошла неделя: пришли анкеты", "hr.call": "Звонить", "hr.got": "Анкет", "hr.tocall": "стоит позвонить",
+      "hr.c": [["Лена", "3 года · суббота да · сразу", 1], ["Пётр", "без опыта · только будни", 0, "Без суббот"], ["Ирина", "1 год · суббота да · через неделю", 1], ["Марк", "5 лет · выйдет через 2 месяца", 0, "Поздно"], ["Аня", "без опыта · суббота да", 0, "Нет опыта"]],
+      "dc.s": "Вот твоя записка. Одно нажатие, и из неё получается аккуратная смета для отправки.",
+      "dc.have": "Что у тебя есть", "dc.make": "Сделать смету", "dc.terms": "Оплата в течение 14 дней · перевод или PayPal · действует 30 дней", "dc.ready": "Готово за пару секунд: PDF уходит клиенту в WhatsApp или на почту."
     }
   };
   var BIG = { mail: "../slotsaver/", docs: "../invoice-autopilot/", reports: "../marginpulse/" };
   /* starting numbers of a week for the report table, by business */
-  var REP = { cafe: [6200, 1900, 2400, 1100], shop: [4800, 2600, 900, 800], trades: [7400, 2100, 3600, 600], cleaning: [5200, 400, 3300, 500], office: [9000, 300, 4800, 1600], other: [6200, 1800, 2500, 1100] };
 
   var root = null, cur = null;
   function lang() { return (window.VF && window.VF.lang && window.VF.lang()) || "en"; }
@@ -281,22 +312,24 @@
     return add(w, add(cmp, a, add(el("div", "try__clip"), b), lb, la, r), th);
   }
 
-  /* ---------- weekly numbers ---------- */
+  /* ---------- weekly report: scattered notes become one table and a message ---------- */
   function report(n) {
-    var base = REP[n] || REP.other, w = el("div", "try__rep"), out = el("div", "try__left"), keys = ["rep.in", "rep.e1", "rep.e2", "rep.e3"], ins = [];
-    keys.forEach(function (k, i) {
-      var row = el("label", "try__num"), inp = el("input"); inp.type = "number"; inp.min = 0; inp.step = 100; inp.value = base[i]; inp.inputMode = "numeric";
-      inp.addEventListener("input", paint); ins.push(inp);
-      add(w, add(row, el("span", "", T(k)), add(el("span", "try__eur"), inp, el("i", "", "€"))));
+    var d = v(n, "reports"), w = el("div", "try__rp"), src = el("div", "try__scraps"), out = el("div", "try__tb"), done = el("p", "try__meter good", T("rep.done")); done.hidden = true;
+    [d.b1, d.b2, d.b3].forEach(function (x, i) { if (x) src.appendChild(el("div", "try__scrap s" + i, x)); });
+    var go = btn(T("rep.go"), "btn--ink", function () {
+      go.hidden = true;
+      $$(".try__scrap", src).forEach(function (sc, i) { setTimeout(function () { sc.classList.add("away"); }, i * 220); });
+      setTimeout(function () {
+        src.hidden = true; add(out, el("b", "try__ttl", d.who || ""));
+        [d.a1, d.a2, d.a3].forEach(function (x, i) { if (!x) return; var c = first(x), r = el("div", "try__tr"); r.style.animationDelay = (i * 0.15) + "s"; add(r, el("b", "", c[0]), el("span", "", c.slice(1).join(" · "))); out.appendChild(r); });
+        setTimeout(function () {
+          var c = first(d.a1 || "");
+          w.insertBefore(add(el("div", "try__wa"), el("small", "", T("rep.when")), el("p", "", T("rep.sum") + " " + c.join(" · ") + ". " + T("rep.more"))), done);
+          done.hidden = false;
+        }, 900);
+      }, 800);
     });
-    function paint() {
-      var x = ins.map(function (i) { return Math.max(0, +i.value || 0); }), left = x[0] - x[1] - x[2] - x[3];
-      out.innerHTML = ""; out.classList.toggle("bad", left < 0);
-      var seg = el("div", "try__seg"), tot = Math.max(x[0], x[1] + x[2] + x[3]) || 1;
-      [x[1], x[2], x[3], Math.max(0, left)].forEach(function (y, i) { var s = el("i", "s" + i); s.style.width = (y / tot * 100) + "%"; seg.appendChild(s); });
-      add(out, add(el("p"), el("span", "", T(left < 0 ? "rep.loss" : "rep.left")), el("b", "", eur(left))), seg);
-    }
-    paint(); w.appendChild(out); return w;
+    return add(w, src, out, add(el("div", "try__act"), go), done);
   }
 
   /* ---------- leads: three inboxes into one list ---------- */
@@ -317,45 +350,43 @@
     return add(w, src, go, meter);
   }
 
-  /* ---------- hiring: three lines become a clear ad ---------- */
+  /* ---------- hiring: answers come in through the form and sort themselves ---------- */
   function hiring(n) {
-    var d = v(n, "hiring"), w = el("div", "try__hr"), f = el("div", "try__fields"), ad = el("div", "try__card try__ad"), bar = el("div", "try__bar"), fill = el("i"); bar.appendChild(fill);
-    var role = (d.who || "").replace(/^[^:]+:\s*/, "");
-    var vals = { role: role && !/^(Job|Vakanz|Вакансія|Вакансия|Stellen|Объявление|Оголошення)/i.test(role) ? role : T("hr.d.role"), hours: T("hr.d.hours"), pay: T("hr.d.pay") }, ins = {};
-    ["role", "hours", "pay"].forEach(function (k) {
-      var lab = el("label", "try__num"), i = el("input"); i.value = vals[k]; i.maxLength = 60; ins[k] = i; i.addEventListener("input", paint);
-      add(f, add(lab, el("span", "", T("hr." + k)), i));
+    var d = v(n, "hiring"), w = el("div", "try__hr"), meter = el("p", "try__meter");
+    var ad = add(el("div", "try__card try__ad"), el("small", "", T("hr.live")));
+    [d.a1, d.a2].forEach(function (x, i) { if (x) ad.appendChild(el(i ? "p" : "b", "", x)); });
+    ad.appendChild(el("span", "try__call", T("hr.form")));
+    var rule = el("p", "try__rule", T("hr.rule")), tb = el("div", "try__tb");
+    var C = (S[lang()] || S.en)["hr.c"] || S.en["hr.c"];
+    var go = btn(T("hr.go"), "btn--ink", function () {
+      go.hidden = true; var k = 0;
+      C.forEach(function (c, i) {
+        setTimeout(function () {
+          var fit = c[2] === 1, r = add(el("div", "try__tr" + (fit ? " ok" : " no")), el("b", "", c[0]), el("span", "", c[1]), el("em", "", fit ? T("hr.call") : c[3]));
+          if (fit) { tb.insertBefore(r, tb.firstChild); k++; } else tb.appendChild(r);
+          meter.textContent = T("hr.got") + ": " + (i + 1) + " · " + T("hr.tocall") + ": " + k; meter.classList.add("good");
+        }, 300 + i * 450);
+      });
     });
-    var old = add(el("div", "try__card try__old"), el("small", "", T("hr.old")), el("p", "", T("hr.oldt")));
-    function paint() {
-      ad.innerHTML = ""; var k = 0;
-      add(ad, el("small", "", T("hr.new")));
-      ["role", "hours", "pay"].forEach(function (x, i) { var t = ins[x].value.trim(); if (t) k++; add(ad, el(i ? "p" : "b", t ? "" : "bad", t || "…")); });
-      add(ad, el("span", "try__call", T("hr.form")));
-      fill.style.width = (10 + k * 30) + "%"; bar.classList.toggle("good", k === 3);
-    }
-    paint();
-    return add(w, f, add(el("div", "try__pair"), old, ad), add(el("div", "try__m"), el("span", "", T("hr.m")), bar));
+    return add(w, ad, rule, tb, add(el("div", "try__act"), go), meter);
   }
 
-  /* ---------- quote: amounts add up, PDF preview ---------- */
+  /* ---------- documents: a scribbled note becomes a finished quote ---------- */
   function docs(n) {
-    var d = v(n, "docs"), w = el("div", "try__dc"), lines = [];
-    /* only lines that carry an amount, never the total line itself */
-    [d.a1, d.a2, d.a3].forEach(function (x) { if (!x || /^(total|итого|разом|summe|gesamt)/i.test(x)) return; var c = first(x), m = /(\d[\d\s.,]*)\s*€/.exec(c[c.length - 1] || ""); if (m && c.length > 1) lines.push([c[0], +m[1].replace(/[\s.]/g, "").replace(",", ".")]); });
-    if (lines.length < 2) lines.push([T("dc.extra"), 60]);
-    var sheet = el("div", "try__card try__sheet"), tot = el("b"), ins = [], ok = el("p", "try__meter good", T("dc.ready")); ok.hidden = true;
-    add(sheet, add(el("div", "try__shead"), el("b", "", T("dc.q") + " № 14"), el("small", "", T("dc.client") + ": " + T("dc.cn"))));
-    lines.forEach(function (l) {
-      var r = el("label", "try__dl"), i = el("input"); i.type = "number"; i.min = 0; i.step = 10; i.value = l[1]; i.inputMode = "numeric"; ins.push(i);
-      i.addEventListener("input", function () { ok.hidden = true; paint(); });
-      add(sheet, add(r, el("span", "", l[0]), add(el("span", "try__eur"), i, el("i", "", "€"))));
+    var d = v(n, "docs"), w = el("div", "try__dc"), ok = el("p", "try__meter good", T("dc.ready")); ok.hidden = true;
+    var note = add(el("div", "try__scrap s1"), el("small", "", T("dc.have")), el("p", "", d.b1 || ""));
+    var sheet = el("div", "try__card try__sheet pdf"); sheet.hidden = true;
+    var go = btn(T("dc.make"), "btn--ink", function () {
+      go.hidden = true; sheet.hidden = false;
+      var today = new Date().toLocaleDateString(lang() === "en" ? "en-GB" : lang());
+      var parts = [add(el("div", "try__shead"), el("b", "", T("dc.q") + " № 14"), el("small", "", today))];
+      [d.a1, d.a2].forEach(function (x) { if (!x) return; var c = first(x); parts.push(add(el("div", "try__dline"), el("span", "", c[0]), el("b", "", c.slice(1).join(" · ")))); });
+      if (d.a3) parts.push(add(el("div", "try__dtot"), el("b", "", d.a3)));
+      parts.push(el("small", "try__terms", T("dc.terms")));
+      parts.forEach(function (p, i) { p.style.opacity = 0; sheet.appendChild(p); setTimeout(function () { p.style.transition = "opacity .3s"; p.style.opacity = 1; }, 150 + i * 260); });
+      setTimeout(function () { ok.hidden = false; }, 300 + parts.length * 260);
     });
-    add(sheet, add(el("div", "try__dtot"), el("span", "", T("dc.total")), tot));
-    function paint() { tot.textContent = eur(ins.reduce(function (s, i) { return s + Math.max(0, +i.value || 0); }, 0)); }
-    paint();
-    var pdf = btn(T("dc.pdf"), "btn--ink", function () { sheet.classList.add("pdf"); ok.hidden = false; });
-    return add(w, sheet, add(el("div", "try__act"), pdf), ok);
+    return add(w, note, add(el("div", "try__act"), go), sheet, ok);
   }
 
   var MAKE = { bot: chat, assistant: chat, mail: reminders, reviews: reviews, site: listing, content: photos, reports: report, leads: leads, hiring: hiring, docs: docs };

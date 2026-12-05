@@ -2050,3 +2050,23 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 }
 @media (prefers-reduced-motion: reduce) { .try__tr, .try__msg.dots i { animation: none; } }
 .try__hr .try__num { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); }
+/* try: notes that turn into a table, a message, a sorted list of applicants, a built quote */
+.try__scraps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.try__scrap { padding: 0.8rem 0.9rem; border-radius: 0.35rem; background: #f3ecd6; color: #2a2414; font: 500 0.92rem/1.35 var(--f-body); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); transition: transform 0.45s var(--ease), opacity 0.45s; }
+.try__scrap.s0 { transform: rotate(-2deg); } .try__scrap.s1 { transform: rotate(1.5deg); } .try__scrap.s2 { transform: rotate(-1deg); }
+.try__scrap small { display: block; margin-bottom: 0.25rem; color: #7a6a40; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.try__scrap.away { opacity: 0; transform: translateY(18px) scale(0.92); }
+.try__dc .try__scrap { max-width: 26rem; }
+.try__ttl { display: block; margin-bottom: 0.2rem; color: var(--ink); font-size: 1.05rem; }
+.try__wa { margin-top: 0.8rem; max-width: 30rem; padding: 0.75rem 0.9rem; border-radius: 1rem 1rem 1rem 0.3rem; background: #232a00; border: 1px solid rgba(216, 255, 0, 0.4); color: var(--ink); animation: tryIn 0.35s var(--ease) both; }
+.try__wa small { display: block; margin-bottom: 0.25rem; color: var(--accent); font-size: 0.78rem; }
+.try__wa p { line-height: 1.4; }
+.try__rule { margin: 0.8rem 0 0.6rem; color: var(--muted); font-size: 0.9rem; }
+.try__tr.no { opacity: 0.6; } .try__tr.no em { color: #ff8a7a; }
+.try__hr .try__ad { max-width: 26rem; }
+.try__dline { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px dashed #ccc; }
+.try__sheet.pdf .try__dtot b { color: #111; }
+.try__terms { color: #555; font-size: 0.8rem; }
+.try__sheet { margin-top: 0.9rem; }
+@media (max-width: 760px) { .try__scraps { grid-template-columns: 1fr; } }
+.try [hidden] { display: none !important; }
