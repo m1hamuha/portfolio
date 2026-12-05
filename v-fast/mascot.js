@@ -12,7 +12,7 @@
   var fab = D.getElementById("botFab");
   if (!fab || W.__masc) return;
   W.__masc = true;
-  var V3D = "a3627b37"; /* cache key of mascot3d.min.js */
+  var V3D = "dd4e41b8"; /* cache key of mascot3d.min.js */
 
   var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reduced() { return !!(mq && mq.matches); }
