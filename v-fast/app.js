@@ -962,7 +962,8 @@
     B.innerHTML = ""; A.innerHTML = "";
     if (type) {
       var sid = l3ctx ? l3ctx[1] : "", hd = t("sc.t.s." + sid) || t("sc.t." + type);
-      $("#scLabelB").textContent = hd; $("#scLabelA").textContent = hd;
+      /* the "without me" half has not got the service yet: its title says it is today's picture */
+      $("#scLabelB").textContent = t("sc.now") || hd; $("#scLabelA").textContent = hd;
       B.appendChild(DRAW[type](v, false)); A.appendChild(DRAW[type](v, true));
       $("#scLoss").textContent = v.loss || scene.before.note; $("#scGain").textContent = v.gain || scene.after.note;
     } else {
@@ -971,6 +972,11 @@
       $("#scLoss").textContent = scene.before.note; $("#scGain").textContent = scene.after.note;
     }
     putStamp(B, scene.before.label || (v && v.capB), "b"); putStamp(A, scene.after.label || (v && v.capA), "a");
+    /* one plain sentence on top of each half says what the screen shows, so the mock-up below reads without guessing */
+    function cap(c, lb, side) { c = String(c || "").trim(); lb = String(lb || "").trim(); var pre = t(side === "a" ? "sc.after" : "sc.before"); if (pre && lb.toLowerCase().indexOf(pre.toLowerCase() + ":") === 0) lb = lb.slice(pre.length + 1).trim(); if (lb && c.toLowerCase().indexOf(lb.toLowerCase()) === 0) c = c.slice(lb.length).replace(/^[\s.,:;—-]+/, ""); return c ? c.charAt(0).toUpperCase() + c.slice(1) : ""; }
+    var cB = v && scene.before.label ? cap(v.capB, scene.before.label, "b") : "", cA = v && scene.after.label ? cap(v.capA, scene.after.label, "a") : "";
+    if (cB) B.insertBefore(el("p", "scr__cap", cB), B.firstChild);
+    if (cA) A.insertBefore(el("p", "scr__cap", cA), A.firstChild);
     $("#scLoss").hidden = !$("#scLoss").textContent; $("#scGain").hidden = !$("#scGain").textContent;
     stopNudge();
     /* a repaint (language switch) keeps the handle where it was */
