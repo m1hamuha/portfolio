@@ -1,8 +1,42 @@
 name: fennec-3d
+# Builds the 3D fennec from the 8-view sheet on a rented RunPod GPU and commits the results
+# (GLB, preview videos, voice samples) to .github/fennec/out on this branch.
+# Needs the repository secret RUNPOD_API_KEY (read/write). The pod is always deleted at the end.
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/fennec-3d]
+    paths: [.github/fennec/go]
+permissions:
+  contents: write
+concurrency:
+  group: fennec-3d
+  cancel-in-progress: false
 jobs:
-  noop:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 110
     steps:
-      - run: echo ok
+      - uses: actions/checkout@v4
+      - name: Run on RunPod
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: python3 .github/fennec/run.py
+      - name: Make sure the pod is gone
+        if: always()
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          f=.github/fennec/out/pod.txt
+          if [ -n "$RUNPOD_API_KEY" ] && [ -s "$f" ]; then
+            curl -s -X DELETE -H "Authorization: Bearer $RUNPOD_API_KEY" "https://api.runpod.io/v2/pods/$(cat $f)" || true
+          fi
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/fennec/out || true
+          git commit -m "fennec-3d: results of run ${{ github.run_id }}" || exit 0
+          git pull --rebase origin claude/fennec-3d || true
+          git push origin HEAD:claude/fennec-3d
