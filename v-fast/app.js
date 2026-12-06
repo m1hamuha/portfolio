@@ -358,6 +358,7 @@
     data: ["sv.data.h", 1, "€29"], site: ["sv.site.h", 1, "€29"], leads: ["sv.leads.h", 1, "€29"], mail: ["sv.mail.h", 1, "€19"],
     translate: ["sv.translate.h", 1, "€5"], assistant: ["sv.assistant.h", 1, "€49"], hiring: ["sv.hiring.h", 1, "€15"], custom: ["sv.custom.h", 0, ""], firm: ["firm.order", 1, "€300"], firmtry: ["firm.lad.1", 1, "€49"], firmsetup: ["firm.setup", 1, "€300"], firmcare: ["firm.lad.3", 1, "€99"],
     photo: ["pm.photo", 0, "€1"], video: ["pm.video", 1, "€8"],
+    pack: ["pk.all", 0, ""], newcl: ["pk.new", 0, ""],
     plan1: ["pl.1", 0, "€10 " ], plan2: ["pl.2", 0, "€25 "], plan3: ["pl.3", 0, "€40 "]
   };
   function labelFor(id) {
@@ -1071,7 +1072,9 @@
   window.addEventListener("scroll", function () { if (location.hash === lastHash) ys[lastHash] = window.pageYOffset; }, { passive: true });
   function store(k, v) { try { localStorage.setItem("vf." + k, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {} }
   function stored(k) { try { var v = localStorage.getItem("vf." + k); return v && v.charAt(0) === "[" ? JSON.parse(v) : v; } catch (e) { return null; } }
-  window.VF = { store: store, stored: stored, lang: function () { return lang; }, t: t, content: function (n, sid) { return content(n, sid); } };
+  window.VF = { store: store, stored: stored, lang: function () { return lang; }, t: t, content: function (n, sid) { return content(n, sid); },
+    /* a package picked on the works page: the contact form names it, with its business */
+    order: function (id, niche) { if (!ORD[id]) return; setOrder(id, niche, location.hash); window.dispatchEvent(new CustomEvent("vf:order", { detail: { niche: niche, order: id } })); } };
   function routeAll() {
     var fm = lastHash.match(/^#\/for\/([a-z]+)/), from = fm ? fm[1] : (/^#\/firm/.test(lastHash) ? "firm" : null);
     var backY = depth(location.hash) < depth(lastHash) && ys[location.hash] || 0; /* Back to a list: its place, not the top */
