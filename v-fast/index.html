@@ -92,7 +92,7 @@
     </script>
     <link rel="preload" href="./fonts/piazzolla-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/golos-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./style.css?v=140b6094" />
+    <link rel="stylesheet" href="./style.css?v=d7dca7a5" />
   </head>
   <body>
     <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -955,6 +955,7 @@
             </div>
             <p class="scene__hint" data-i18n="sc.hint">Drag the slider</p>
           </div>
+          <section class="proof" id="proof" hidden aria-live="off"></section>
           <ol class="l3steps" id="l3steps">
             <li><span><svg class="ico"><use href="#i-send" /></svg></span><b data-i18n="l3.s1">You send</b><p id="stGive"></p></li>
             <li><span><svg class="ico"><use href="#i-spark" /></svg></span><b data-i18n="l3.s2">I set up</b><p id="stMake"></p></li>
@@ -1552,6 +1553,8 @@
             </div>
           </div>
 
+          <section class="proof proof--firm" id="proofFirm" data-proof="ai" hidden></section>
+
           <h3 class="sub" data-i18n="v.tasks">What you get</h3>
           <div class="firm-cats">
             <button type="button" class="firm-cat rv" style="--i: 0" data-cat="inbox"><svg class="firm-art" viewBox="0 0 160 100" aria-hidden="true" focusable="false"><g class="g"><rect x="10" y="20" width="44" height="30" rx="4"/><path d="M10 24l22 15 22-15"/><rect x="16" y="34" width="44" height="30" rx="4"/><path d="M16 38l22 15 22-15"/><rect x="22" y="48" width="44" height="30" rx="4"/><path d="M22 52l22 15 22-15"/></g><g class="d"><path d="M72 40c14-14 20-20 34-20"/><path d="M72 56h34"/><path d="M72 70c14 12 20 14 34 14"/></g><g class="g"><rect x="110" y="10" width="40" height="20" rx="5"/><rect x="110" y="74" width="40" height="20" rx="5"/></g><rect class="af" x="110" y="42" width="40" height="20" rx="5"/><path class="on" d="M122 52l5 5 11-11"/></svg><span class="firm-cat__n" aria-hidden="true">6</span><b data-i18n="firm.c.inbox">Mail</b><span class="firm-cat__top" data-i18n="firm.i.inbox-sorted">Emails sorted and assigned</span></button>
@@ -1713,7 +1716,7 @@
     <script src="./i18n.js?v=4f5b8b06"></script>
     <script>window.FUNNEL = {"niches": {"salon": [["bot", "nl.salon.bot"], ["mail", "nl.salon.mail"], ["reviews", "nl.salon.reviews"], ["social", "nl.salon.social"], ["site", "nl.salon.site"], ["content", "nl.salon.content"]], "cafe": [["bot", "nl.cafe.bot"], ["mail", "nl.cafe.mail"], ["reviews", "nl.cafe.reviews"], ["reports", "nl.cafe.reports"], ["social", "nl.cafe.social"], ["hiring", "nl.cafe.hiring"], ["site", "nl.cafe.site"], ["content", "nl.cafe.content"]], "shop": [["reviews", "nl.shop.reviews"], ["site", "nl.shop.site"], ["reports", "nl.shop.reports"], ["social", "nl.shop.social"], ["hiring", "nl.shop.hiring"], ["content", "nl.shop.content"], ["bot", "nl.shop.bot"]], "trades": [["bot", "nl.trades.bot"], ["docs", "nl.trades.docs"], ["leads", "nl.trades.leads"], ["reviews", "nl.trades.reviews"], ["site", "nl.trades.site"], ["mail", "nl.trades.mail"], ["hiring", "nl.trades.hiring"], ["reports", "nl.trades.reports"]], "fitness": [["bot", "nl.fitness.bot"], ["mail", "nl.fitness.mail"], ["leads", "nl.fitness.leads"], ["social", "nl.fitness.social"], ["reviews", "nl.fitness.reviews"], ["content", "nl.fitness.content"], ["site", "nl.fitness.site"], ["hiring", "nl.fitness.hiring"]], "clinic": [["mail", "nl.clinic.mail"], ["bot", "nl.clinic.bot"], ["reviews", "nl.clinic.reviews"], ["hiring", "nl.clinic.hiring"], ["leads", "nl.clinic.leads"], ["site", "nl.clinic.site"]], "cleaning": [["hiring", "nl.cleaning.hiring"], ["bot", "nl.cleaning.bot"], ["leads", "nl.cleaning.leads"], ["mail", "nl.cleaning.mail"], ["reviews", "nl.cleaning.reviews"], ["docs", "nl.cleaning.docs"], ["reports", "nl.cleaning.reports"], ["site", "nl.cleaning.site"], ["assistant", "nl.cleaning.assistant"]], "office": [["leads", "nl.office.leads"], ["docs", "nl.office.docs"], ["bot", "nl.office.bot"], ["mail", "nl.office.mail"], ["reports", "nl.office.reports"], ["hiring", "nl.office.hiring"], ["assistant", "nl.office.assistant"]], "other": [["bot", "d.bot"], ["reviews", "d.reviews"], ["leads", "d.leads"], ["mail", "d.mail"], ["social", "d.social"], ["reports", "d.reports"], ["site", "d.site"], ["hiring", "d.hiring"], ["docs", "d.docs"], ["content", "d.content"]]}, "icons": {"salon": "scissors", "cafe": "coffee", "shop": "shopping-bag", "trades": "wrench", "fitness": "dumbbell", "clinic": "stethoscope", "cleaning": "spray-can", "office": "building-2", "other": "sparkles"}, "sv": {"social": {"icon": "calendar-days", "amt": "€10", "per": true}, "bot": {"icon": "bot", "amt": "€79", "per": false}, "content": {"icon": "image", "amt": "€1", "per": false}, "reports": {"icon": "chart-column", "amt": "€19", "per": false}, "docs": {"icon": "file-text", "amt": "€19", "per": false}, "reviews": {"icon": "star", "amt": "€15", "per": false}, "data": {"icon": "search", "amt": "€29", "per": false}, "site": {"icon": "globe", "amt": "€29", "per": false}, "leads": {"icon": "contact", "amt": "€29", "per": false}, "mail": {"icon": "bell-ring", "amt": "€19", "per": false}, "translate": {"icon": "languages", "amt": "€5", "per": false}, "assistant": {"icon": "message-square-more", "amt": "€49", "per": false}, "hiring": {"icon": "hiring", "amt": "€15", "per": false}}};</script>
     <script src="./content.js?v=bfde6983" async onload="window.dispatchEvent(new Event('content'))"></script>
-    <script src="./app.js?v=da9d3ccb"></script>
+    <script src="./app.js?v=313b534c"></script>
     <script src="./vendor/gsap.min.js" defer></script>
     <script src="./vendor/ScrollTrigger.min.js" defer></script>
     <script src="./motion.js?v=5b0e621f" defer></script>
@@ -1721,5 +1724,6 @@
     <script src="./works.js?v=cfddeea8" defer></script>
     <script src="./try.js?v=0ca243bd" defer></script>
     <script src="./fx.js?v=7f828c53" defer></script>
+    <script src="./proof.js?v=43e9dd78" defer></script>
   </body>
 </html>

@@ -2070,3 +2070,60 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 .try__sheet { margin-top: 0.9rem; }
 @media (max-width: 760px) { .try__scraps { grid-template-columns: 1fr; } }
 .try [hidden] { display: none !important; }
+
+/* ---------- proof: a client's doubt answered by a dated number (proof.js) ----------
+   Visual first: 100 dots light up behind a big number; the doubt above is struck through.
+   The source and date stay visible; the detail opens only on a tap. */
+.proof { --hot: var(--accent); --hot-a: rgba(216, 255, 0, 0.32); max-width: 46rem; margin: 0 auto clamp(1.75rem, 3.5vw, 2.75rem); text-align: left; }
+.proof[hidden] { display: none; }
+.proof--warn { --hot: #ff8a70; --hot-a: rgba(255, 138, 112, 0.3); }
+.proof--firm { max-width: 48rem; margin-top: clamp(2rem, 4vw, 3rem); }
+.proof__card { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 3vw, 2.5rem); padding: clamp(1.25rem, 3vw, 2.25rem); border-radius: var(--r-lg); background: radial-gradient(120% 90% at 100% 50%, rgba(216, 255, 0, 0.07), transparent 60%), var(--card); border: 1px solid var(--line); overflow: hidden; }
+.proof--warn .proof__card { background: radial-gradient(120% 90% at 100% 50%, rgba(255, 138, 112, 0.08), transparent 60%), var(--card); }
+.proof__txt { position: relative; z-index: 1; min-width: 0; }
+.proof__fear { margin: 0 0 0.75rem; font-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem); color: var(--ink); }
+.proof__fear s { text-decoration: none; background: linear-gradient(var(--hot), var(--hot)) no-repeat 0 58% / 0% 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 0.5s var(--ease) 0.1s, color 0.5s ease 0.1s; }
+.proof__fear s::before { content: "«"; } .proof__fear s::after { content: "»"; }
+:lang(en) .proof__fear s::before, :lang(de) .proof__fear s::before { content: "\201C"; }
+:lang(en) .proof__fear s::after, :lang(de) .proof__fear s::after { content: "\201D"; }
+.proof.is-on .proof__fear s { background-size: 100% 3px; color: var(--muted); }
+.proof__big { margin: 0; line-height: 0.95; }
+.proof__n { display: inline-block; font-family: var(--f-display); font-weight: 800; font-size: clamp(3.6rem, 9vw, 6.25rem); letter-spacing: -0.03em; color: var(--hot); font-variant-numeric: tabular-nums; text-shadow: 0 0 40px var(--hot-a); white-space: nowrap; }
+.proof__line { margin: 0.55rem 0 0; font-size: clamp(1.05rem, 1rem + 0.4vw, 1.3rem); line-height: 1.3; font-weight: 600; color: var(--ink); max-width: 22ch; text-wrap: balance; }
+.proof__leg { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.proof__k { display: inline-flex; align-items: center; gap: 0.45rem; }
+.proof__k::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--hot); opacity: 0.4; }
+.proof__dots { order: 2; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(5px, 0.8vw, 8px); width: 100%; max-width: 15.5rem; justify-self: end; }
+.proof__dots i { aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, 0.09); transform: scale(0.72); transition: transform 0.45s var(--spring), background-color 0.3s ease, box-shadow 0.4s ease; }
+.proof.is-on .proof__dots i.w { background: var(--hot); opacity: 0.4; transform: scale(0.86); transition-delay: calc(var(--d) * 7ms); }
+.proof.is-on .proof__dots i.o { background: var(--hot); box-shadow: 0 0 10px var(--hot-a); transform: scale(1); transition-delay: calc(350ms + var(--d) * 11ms); }
+.proof__src { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-top: 0.75rem; padding: 0 0.25rem; }
+.proof__chip { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0.45rem 0.95rem; border-radius: var(--r-full); border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); color: var(--ink); text-decoration: none; font-size: 0.88rem; transition: border-color 0.2s ease, background-color 0.2s ease; }
+.proof__chip b { font-weight: 700; }
+.proof__chip span { color: var(--muted); font-family: var(--f-mono); font-size: 0.78rem; }
+.proof__chip .ico { width: 1rem; height: 1rem; color: var(--accent); transition: transform 0.2s var(--ease); }
+@media (hover: hover) { .proof__chip:hover { border-color: var(--accent); background: rgba(216, 255, 0, 0.06); } .proof__chip:hover .ico { transform: translate(2px, -2px); } .proof__more:hover { color: var(--accent); } }
+.proof__more { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 0.2rem; background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.9rem; cursor: pointer; transition: color 0.2s ease; }
+.proof__more i { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--line); font-style: normal; line-height: 1; transition: transform 0.3s var(--ease); }
+.proof.is-open .proof__more i { transform: rotate(45deg); }
+.proof__det { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s var(--ease); }
+.proof__det > div { overflow: hidden; padding: 0 0.25rem; }
+.proof.is-open .proof__det { grid-template-rows: 1fr; }
+.proof__det p { margin: 0.5rem 0 0.35rem; font-size: 0.92rem; color: var(--muted); max-width: 60ch; }
+.proof__open { display: inline-block; margin-bottom: 0.25rem; color: var(--accent); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+@media (max-width: 640px) {
+  /* the doubt beside the dots, then the number and the line under them, full width */
+  .proof__card { grid-template-columns: minmax(0, 1fr) 42%; grid-template-areas: "fear dots" "big big" "line line" "leg leg"; gap: 0 1rem; align-items: start; }
+  .proof__txt { display: contents; }
+  .proof__dots { grid-area: dots; justify-self: end; gap: 3px; }
+  .proof__fear { grid-area: fear; margin: 0; align-self: center; }
+  .proof__big { grid-area: big; margin-top: 0.9rem; }
+  .proof__n { font-size: 4.2rem; }
+  .proof__line { grid-area: line; max-width: none; }
+  .proof__leg { grid-area: leg; }
+  .proof__chip b, .proof__chip span { white-space: nowrap; }
+  .proof { margin-bottom: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proof__fear s, .proof__dots i, .proof__det, .proof__more i { transition: none !important; }
+}

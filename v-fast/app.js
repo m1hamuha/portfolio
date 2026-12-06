@@ -1106,9 +1106,9 @@
   (function () {
     var fab = $("#botFab"), box = $("#bot"), log = $("#botLog"), form = $("#botForm"), inp = $("#botIn"), mic = $("#botMic");
     if (!fab) return;
-    var DODGE = '#phKnob, #scGain, #l3order, #orderClear, .plan__go, .plan, .nv .cc__go, #contact .msgs .btn, #contact .msgs__note, #contact .ct-chips li, #contact .order, #formOpen, #form input, #form textarea, #form button[type="submit"], #formMsg .btn, #l3note, #l3fee, .firm-lad__s, .firm-log__n, #firmExNext, .svc .btn, #firmMore', tick = 0;
+    var DODGE = '.proof__chip, .proof__more, #phKnob, #scGain, #l3order, #orderClear, .plan__go, .plan, .nv .cc__go, #contact .msgs .btn, #contact .msgs__note, #contact .ct-chips li, #contact .order, #formOpen, #form input, #form textarea, #form button[type="submit"], #formMsg .btn, #l3note, #l3fee, .firm-lad__s, .firm-log__n, #firmExNext, .svc .btn, #firmMore', tick = 0;
     /* cards and list rows: the button steps aside only when it really sits on them (not when it grazes an edge) */
-    var DODGE_BIG = '#work .cc.mid, .nv .cc, #l3steps li, .firm-cat, .custom, .firm-log__list li, .firm__facts li, .firm-safe__list li, .firm-steps li';
+    var DODGE_BIG = '.proof__dots, #work .cc.mid, .nv .cc, #l3steps li, .firm-cat, .custom, .firm-log__list li, .firm__facts li, .firm-safe__list li, .firm-steps li';
     function dodge() { tick = 0; if (fab.classList.contains("is-point")) { fab.classList.remove("off"); return; } /* pointing at something: it must stay visible */ var l = fab.offsetLeft, tp = fab.offsetTop, r = l + fab.offsetWidth, b = tp + fab.offsetHeight; function near(m) { return function (el) { if (!el.offsetWidth) return false; var q = el.getBoundingClientRect(); return q.right > l - m && q.left < r + m && q.bottom > tp - m && q.top < b + m; }; }
       var hit = box.hidden && ([].some.call(document.querySelectorAll(DODGE), near(12)) || [].some.call(document.querySelectorAll(DODGE_BIG), near(-10))); fab.classList.toggle("off", hit); }
     function later() { if (!tick) tick = requestAnimationFrame(dodge); }
