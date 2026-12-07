@@ -2074,9 +2074,12 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 /* ---------- proof: a client's doubt answered by a dated number (proof.js) ----------
    Same language as the rest of the site: a dark card with a thin line, Piazzolla numbers, grey outline
    rings and lime fills. The dots light up once, then keep breathing in a slow wave (an endless loop). */
-.proof { max-width: 46rem; margin: 0 auto clamp(1.75rem, 3.5vw, 2.75rem); text-align: left; }
+.proof { max-width: 46rem; margin: 0 auto clamp(1.75rem, 3.5vw, 2.75rem); padding: 0; text-align: left; }
 .proof[hidden] { display: none; }
-.proof--firm { max-width: 48rem; margin-top: clamp(2rem, 4vw, 3rem); }
+/* the page for companies: the card spans the same width as every other block there (edges line up) */
+.proof--firm { max-width: none; margin: clamp(2rem, 4vw, 3rem) 0 0; }
+.proof--wide .proof__card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.proof--wide .proof__dots { grid-template-columns: repeat(20, minmax(0, 1fr)); max-width: 34rem; }
 .proof__card { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 3vw, 2.5rem); padding: clamp(1.25rem, 3vw, 2rem); border-radius: var(--r-lg); background: rgba(12, 12, 12, 0.97); border: 1px solid var(--line); overflow: hidden; }
 .proof__txt { position: relative; z-index: 1; min-width: 0; }
 .proof__fear { margin: 0 0 0.6rem; font-size: clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem); color: #cfcfcf; }
@@ -2129,6 +2132,8 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
   .proof__leg { grid-area: leg; }
   .proof__chip b, .proof__chip span { white-space: nowrap; }
   .proof { margin-bottom: 1.25rem; }
+  .proof--wide .proof__card { grid-template-columns: 1fr; grid-template-areas: "fear" "dots" "big" "line" "leg"; }
+  .proof--wide .proof__dots { justify-self: stretch; max-width: none; margin-top: 1rem; }
 }
 
 /* the three steps play as a loop: You send > I set up > You get, the lime moving along like a gif */
@@ -2155,5 +2160,25 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 /* less text on the service pages: the "Example" tag in the try box's head says it; only the full-demo link stays */
 .try__foot > span { display: none; }
 .try__foot:not(:has(a)) { display: none; }
-/* tablet: the steps stand in one column, so the sideways connector has nothing to join */
-@media (min-width: 761px) and (max-width: 1099px) { .l3steps:not(.open) li::after { display: none; } }
+/* tablet: the three short steps stand in one row, like on a phone and a desktop (connectors join them) */
+@media (min-width: 761px) and (max-width: 1099px) { .l3steps:not(.open) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ===== task page on a wide screen, one grid (Dec 2026) =====
+   Left column: the phone, sticky, so its looping story is always in view while the right column scrolls.
+   Right column: one rhythm, two spacings only: --l3-in inside the heading group, --l3-out between blocks.
+   Every right-column block spans the full column width, so all edges line up. */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .l3:has(#l3demo:empty) > .wrap { --l3-in: 0.75rem; --l3-out: clamp(2rem, 3vw, 2.75rem); grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); grid-template-rows: none; grid-auto-rows: auto; min-height: 0; align-items: start; row-gap: 0; padding-top: clamp(1.5rem, 3vw, 2.5rem); }
+  .l3:has(#l3demo:empty) .scene { grid-row: 1 / span 12; align-self: start; position: sticky; top: max(6.5rem, calc(50svh - 19rem)); justify-self: center; width: 100%; display: grid; justify-items: center; }
+  .l3:has(#l3demo:empty) #l3back { grid-row: 1; margin: 0 0 var(--l3-in); }
+  .l3:has(#l3demo:empty) .svc__head { grid-row: 2; margin: 0 0 var(--l3-in); }
+  .l3:has(#l3demo:empty) #l3line { grid-row: 3; margin: 0 0 var(--l3-out); max-width: 36rem; }
+  .l3:has(#l3demo:empty) #l3steps { grid-row: 4; margin: 0; max-width: none; width: 100%; }
+  .l3:has(#l3demo:empty) #l3more { grid-row: 5; margin: var(--l3-in) 0 0; }
+  .l3:has(#l3demo:empty) #l3buy { grid-row: 6; margin: var(--l3-out) 0 0; max-width: none; }
+  .l3:has(#l3demo:empty) #proof { grid-row: 7; margin: var(--l3-out) 0 0; max-width: none; width: 100%; }
+  .l3:has(#l3demo:empty) #try { grid-row: 8; margin: var(--l3-out) 0 0; max-width: none; width: 100%; }
+  .l3:has(#l3demo:empty) #l3buy .l3__pay { margin-top: 0.25rem; }
+}
+/* tablet: the task page is one column; the phone, steps, fact and try box share one width */
+@media (min-width: 761px) and (max-width: 1099px) { #l3 #proof, #l3 #try { max-width: 40rem; } }

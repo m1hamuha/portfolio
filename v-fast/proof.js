@@ -105,10 +105,12 @@
     /* the visual: 100 dots, the earlier figure dim, today's figure lit */
     var grid = el("div", "proof__dots"); grid.setAttribute("aria-hidden", "true");
     var wasN = f.was ? Math.floor(f.was) : 0;
+    /* a wide card (the page for companies) lays the 100 dots out 20 x 5, a normal one 10 x 10 */
+    var C = root.classList.contains("proof--wide") ? 20 : 10, R = 100 / C;
     for (var j = 0; j < 100; j++) {
       /* filled from the bottom row up, like a level rising */
-      var d = el("i"), i = (9 - Math.floor(j / 10)) * 10 + (j % 10);
-      d.style.setProperty("--w", (j % 10) + (9 - Math.floor(j / 10)));   /* place in the endless wave: bottom-left first */
+      var row = R - 1 - Math.floor(j / C), d = el("i"), i = row * C + (j % C);
+      d.style.setProperty("--w", (j % C) + row);   /* place in the endless wave: bottom-left first */
       if (i < wasN) { d.className = "w"; d.style.setProperty("--d", i); }
       else if (i < f.n) { d.className = "o"; d.style.setProperty("--d", i - wasN); }
       grid.appendChild(d);
