@@ -80,7 +80,7 @@
   var ui = {};
   function build() {
     root.innerHTML = "";
-    var head = add(el("header", "sg__head"), add(el("div", "sg__ttl"), el("span", "sg__chip", T("chip")), el("h3", "sg__h", T("t"))), el("p", "sg__sub", T("sub")));
+    var head = add(el("header", "sg__head"), add(el("div", "sg__ttl"), el("h3", "sg__h", T("t"))), el("p", "sg__sub", T("sub")));
     /* the phone */
     ui.hud = add(el("span", "sg__hud"), ui.hudC = el("b", "", fmt(0)), ui.hudL = el("small", "", ""));
     var top = add(el("div", "sg__top"), el("span", "sg__ava", T("salon").charAt(T("salon").lastIndexOf(" ") + 1)), add(el("span", "sg__who"), el("b", "", T("salon")), ui.app = el("small", "", T("app"))), ui.hud);
