@@ -2104,3 +2104,139 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 .pk__card li small { color: var(--muted); }
 .pk__price { color: var(--ink) !important; font-weight: 700; font-size: 1.05rem; margin-top: auto; }
 .pk__card .btn { align-self: flex-start; }
+/* ---------- proof: a client's doubt answered by a dated number (proof.js) ----------
+   Same language as the rest of the site: a dark card with a thin line, Piazzolla numbers, grey outline
+   rings and lime fills. The dots light up once, then keep breathing in a slow wave (an endless loop). */
+.proof { max-width: 46rem; margin: 0 auto clamp(1.75rem, 3.5vw, 2.75rem); padding: 0; text-align: left; }
+.proof[hidden] { display: none; }
+/* the page for companies: the card spans the same width as every other block there (edges line up) */
+.proof--firm { max-width: none; margin: clamp(2rem, 4vw, 3rem) 0 0; }
+.proof--wide .proof__card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.proof--wide .proof__dots { grid-template-columns: repeat(20, minmax(0, 1fr)); max-width: 34rem; }
+.proof__card { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 3vw, 2.5rem); padding: clamp(1.25rem, 3vw, 2rem); border-radius: var(--r-lg); background: rgba(12, 12, 12, 0.97); border: 1px solid var(--line); overflow: hidden; }
+.proof__txt { position: relative; z-index: 1; min-width: 0; }
+.proof__fear { margin: 0 0 0.6rem; font-size: clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem); color: #cfcfcf; }
+.proof__fear s { text-decoration: none; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 58% / 0% 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 0.5s var(--ease) 0.1s, color 0.5s ease 0.1s; }
+.proof__fear s::before { content: "«"; } .proof__fear s::after { content: "»"; }
+:lang(en) .proof__fear s::before, :lang(de) .proof__fear s::before { content: "\201C"; }
+:lang(en) .proof__fear s::after, :lang(de) .proof__fear s::after { content: "\201D"; }
+.proof.is-on .proof__fear s { background-size: 100% 2px; color: var(--muted); }
+.proof__big { margin: 0; line-height: 1; }
+.proof__n { display: inline-block; font-family: var(--f-display); font-weight: 700; font-size: clamp(3.2rem, 7.5vw, 5.2rem); letter-spacing: -0.02em; color: var(--accent); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.proof__line { margin: 0.45rem 0 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem); line-height: 1.25; color: var(--ink); max-width: 24ch; text-wrap: balance; }
+.proof__leg { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.proof__k { display: inline-flex; align-items: center; gap: 0.45rem; }
+.proof__k::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.proof__dots { order: 2; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(5px, 0.8vw, 8px); width: 100%; max-width: 14.5rem; justify-self: end; }
+.proof__dots i { aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #3a3a3a; transform: scale(0.8); transition: transform 0.45s var(--spring), background-color 0.3s ease, box-shadow 0.3s ease; }
+.proof.is-on .proof__dots i.w { box-shadow: inset 0 0 0 1.5px var(--accent); transform: scale(0.9); transition-delay: calc(var(--d) * 7ms); }
+.proof.is-on .proof__dots i.o { background: var(--accent); box-shadow: none; transform: scale(1); transition-delay: calc(350ms + var(--d) * 11ms); }
+.proof.is-live .proof__dots i { transition: none; }
+.proof.is-live .proof__dots i.o, .proof.is-live .proof__dots i.w { animation: proofWave 4.2s ease-in-out calc(var(--w) * 90ms) infinite; }
+@keyframes proofWave { 0%, 55%, 100% { transform: scale(1); opacity: 1; } 22% { transform: scale(0.55); opacity: 0.45; } }
+.proof.is-live .proof__dots i.w { animation-name: proofWaveW; }
+@keyframes proofWaveW { 0%, 55%, 100% { transform: scale(0.9); } 22% { transform: scale(0.6); } }
+.proof__src { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-top: 0.75rem; padding: 0 0.25rem; }
+.proof__chip { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0.35rem 0.95rem 0.35rem 0.4rem; border-radius: var(--r-full); border: 1px solid var(--line); background: rgba(12, 12, 12, 0.97); color: var(--ink); text-decoration: none; font-size: 0.88rem; transition: border-color 0.2s ease; }
+.proof__ok { position: relative; display: grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); }
+.proof__ok svg { width: 0.95rem; height: 0.95rem; }
+.proof__ok::after { content: ""; position: absolute; inset: -1.5px; border-radius: 50%; animation: pulse 2.8s ease-out infinite; }
+.proof__chip b { font-weight: 700; }
+.proof__chip span:not(.proof__ok) { color: var(--muted); font-family: var(--f-mono); font-size: 0.78rem; }
+.proof__chip .ico { width: 1rem; height: 1rem; color: var(--accent); transition: transform 0.2s var(--ease); }
+@media (hover: hover) { .proof__chip:hover { border-color: var(--accent); } .proof__chip:hover .ico { transform: translate(2px, -2px); } .proof__more:hover { color: var(--accent); } }
+.proof__more { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 0.2rem; background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.9rem; cursor: pointer; transition: color 0.2s ease; }
+.proof__more i { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--line); font-style: normal; line-height: 1; transition: transform 0.3s var(--ease); }
+.proof.is-open .proof__more i { transform: rotate(45deg); }
+.proof__det { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s var(--ease); }
+.proof__det > div { overflow: hidden; padding: 0 0.25rem; }
+.proof.is-open .proof__det { grid-template-rows: 1fr; }
+.proof__det p { margin: 0.5rem 0 0.35rem; font-size: 0.92rem; color: var(--muted); max-width: 60ch; }
+.proof__open { display: inline-block; margin-bottom: 0.25rem; color: var(--accent); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+@media (max-width: 640px) {
+  /* the doubt beside the dots, then the number and the line under them, full width */
+  .proof__card { grid-template-columns: minmax(0, 1fr) 40%; grid-template-areas: "fear dots" "big big" "line line" "leg leg"; gap: 0 1rem; align-items: start; }
+  .proof__txt { display: contents; }
+  .proof__dots { grid-area: dots; justify-self: end; gap: 3px; }
+  .proof__fear { grid-area: fear; margin: 0; align-self: center; }
+  .proof__big { grid-area: big; margin-top: 0.9rem; }
+  .proof__n { font-size: 3.8rem; }
+  .proof__line { grid-area: line; max-width: none; }
+  .proof__leg { grid-area: leg; }
+  .proof__chip b, .proof__chip span { white-space: nowrap; }
+  .proof { margin-bottom: 1.25rem; }
+  .proof--wide .proof__card { grid-template-columns: 1fr; grid-template-areas: "fear" "dots" "big" "line" "leg"; }
+  .proof--wide .proof__dots { justify-self: stretch; max-width: none; margin-top: 1rem; }
+}
+
+/* the three steps play as a loop: You send > I set up > You get, the lime moving along like a gif */
+.l3steps li > span { position: relative; }
+.l3steps li > span .ico { transition: none; }
+.l3steps li:nth-child(1) > span { animation: stepOn 4.5s ease-in-out infinite; }
+.l3steps li:nth-child(2) > span { animation: stepOn 4.5s ease-in-out 1.5s infinite; }
+.l3steps li:nth-child(3) > span { animation: stepOn 4.5s ease-in-out 3s infinite; }
+@keyframes stepOn { 0%, 36%, 100% { background: transparent; color: var(--accent); transform: none; } 8%, 26% { background: var(--accent); color: var(--on); transform: scale(1.08); } }
+.l3steps li:nth-child(1) > span .ico { animation: stepSend 4.5s ease-in-out infinite; }
+.l3steps li:nth-child(2) > span .ico { animation: stepSpin 4.5s ease-in-out 1.5s infinite; }
+.l3steps li:nth-child(3) > span .ico { animation: stepTick 4.5s ease-in-out 3s infinite; }
+@keyframes stepSend { 0%, 30%, 100% { transform: none; } 12% { transform: translate(3px, -3px); } 18% { transform: translate(-1px, 1px); } }
+@keyframes stepSpin { 0%, 30%, 100% { transform: none; } 18% { transform: rotate(90deg) scale(1.1); } }
+@keyframes stepTick { 0%, 30%, 100% { transform: none; } 12% { transform: scale(1.25); } }
+.l3steps:not(.open) li:not(:last-child)::after { background: linear-gradient(90deg, transparent 0 40%, var(--accent) 50%, transparent 60% 100%) no-repeat, #4a4a4a; background-size: 300% 100%, auto; animation: stepFlow 1.5s linear infinite; }
+@keyframes stepFlow { from { background-position: 100% 0, 0 0; } to { background-position: 0% 0, 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .proof__fear s, .proof__dots i, .proof__det, .proof__more i { transition: none !important; }
+  .proof.is-live .proof__dots i, .proof__ok::after, .l3steps li > span, .l3steps li > span .ico, .l3steps li::after { animation: none !important; }
+}
+
+/* less text on the service pages: the "Example" tag in the try box's head says it; only the full-demo link stays */
+.try__foot > span { display: none; }
+.try__foot:not(:has(a)) { display: none; }
+/* tablet: the three short steps stand in one row, like on a phone and a desktop (connectors join them) */
+@media (min-width: 761px) and (max-width: 1099px) { .l3steps:not(.open) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ===== task page on a wide screen, one grid (Dec 2026) =====
+   Left column: the phone, sticky, so its looping story is always in view while the right column scrolls.
+   Right column: one rhythm, two spacings only: --l3-in inside the heading group, --l3-out between blocks.
+   Every right-column block spans the full column width, so all edges line up. */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .l3:has(#l3demo:empty) > .wrap { --l3-in: 0.75rem; --l3-out: clamp(2rem, 3vw, 2.75rem); grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); grid-template-rows: none; grid-auto-rows: auto; min-height: 0; align-items: start; row-gap: 0; padding-top: clamp(1.5rem, 3vw, 2.5rem); }
+  .l3:has(#l3demo:empty) .scene { grid-row: 1 / span 12; align-self: start; position: sticky; top: max(6.5rem, calc(50svh - 19rem)); justify-self: center; width: 100%; display: grid; justify-items: center; }
+  .l3:has(#l3demo:empty) #l3back { grid-row: 1; margin: 0 0 var(--l3-in); }
+  .l3:has(#l3demo:empty) .svc__head { grid-row: 2; margin: 0 0 var(--l3-in); }
+  .l3:has(#l3demo:empty) #l3line { grid-row: 3; margin: 0 0 var(--l3-out); max-width: 36rem; }
+  .l3:has(#l3demo:empty) #l3steps { grid-row: 4; margin: 0; max-width: none; width: 100%; }
+  .l3:has(#l3demo:empty) #l3more { grid-row: 5; margin: var(--l3-in) 0 0; }
+  .l3:has(#l3demo:empty) #l3buy { grid-row: 6; margin: var(--l3-out) 0 0; max-width: none; }
+  .l3:has(#l3demo:empty) #proof { grid-row: 7; margin: var(--l3-out) 0 0; max-width: none; width: 100%; }
+  .l3:has(#l3demo:empty) #try { grid-row: 8; margin: var(--l3-out) 0 0; max-width: none; width: 100%; }
+  .l3:has(#l3demo:empty) #l3buy .l3__pay { margin-top: 0.25rem; }
+}
+/* tablet: the task page is one column; the phone, steps, fact and try box share one width */
+@media (min-width: 761px) and (max-width: 1099px) { #l3 #proof, #l3 #try { max-width: 40rem; } }
+
+/* ===== task page, wide screen: the left column is filled (Dec 2026) =====
+   The phone and the fact card ride together on the left while the right column scrolls; both loop.
+   On narrower screens the wrapper disappears (display: contents) and the order stays phone, fact. */
+.l3side { display: contents; }
+@media (min-width: 1100px) and (min-height: 600px) {
+  .l3:has(#l3demo:empty) .l3side { grid-column: 1; grid-row: 1 / span 12; align-self: start; position: sticky; top: var(--side-top, 6rem); display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .l3:has(#l3demo:empty) .l3side .scene { position: static; width: 100%; }
+  .l3:has(#l3demo:empty) .l3side .hand { width: min(100%, 30rem); }
+  .l3:has(#l3demo:empty) .l3side .scene { gap: 0; }
+  .l3:has(#l3demo:empty) .l3side .scene__hint { display: none; }
+  .l3:has(#l3demo:empty) .l3side #proof { width: 100%; max-width: 30rem; margin: 0; }
+  .l3side .proof__card { padding: 1rem 1.25rem; gap: 0 1rem; grid-template-columns: minmax(0, 1fr) 8.5rem; grid-template-areas: "fear fear" "big dots" "line dots" "leg dots"; align-items: center; }
+  .l3side .proof__txt { display: contents; }
+  .l3side .proof__fear { grid-area: fear; } .l3side .proof__big { grid-area: big; } .l3side .proof__line { grid-area: line; align-self: start; } .l3side .proof__leg { grid-area: leg; }
+  .l3side .proof__dots { grid-area: dots; align-self: center; }
+  .l3side .proof__dots { max-width: 8.5rem; gap: 3px; }
+  .l3side .proof__fear { font-size: 0.9rem; margin-bottom: 0.35rem; }
+  .l3side .proof__n { font-size: 3rem; }
+  .l3side .proof__line { font-size: 1rem; max-width: none; }
+  .l3side .proof__leg { margin-top: 0.4rem; font-size: 0.8rem; }
+  .l3side .proof__src { margin-top: 0.5rem; }
+  .l3side .proof__chip { min-height: 40px; }
+}
+/* a low wide window: the column simply scrolls with the page */
