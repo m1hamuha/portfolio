@@ -2362,3 +2362,23 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 .works .back + .works__head { margin-top: 0; }
 .sg__gone:empty::before { content: ""; width: 100%; height: 2rem; border-radius: var(--r-full); background: repeating-linear-gradient(90deg, #262626 0 2rem, transparent 2rem 2.35rem); }
 
+
+/* #/works: newspaper clippings about AI (news.js), a ribbon that drifts by itself */
+.wn { margin: 0 0 clamp(1.4rem, 2.6vw, 2.2rem); padding: 0; }
+.wn__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1.5rem; margin-bottom: 0.9rem; }
+.wn__t { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(1.5rem, 2.6vw, 2.3rem); line-height: 1.05; }
+.wn__s { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.wn__rib { position: relative; overflow: hidden; margin: 0 calc(var(--pad) * -1); padding: 0.9rem 0 1.1rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.wn__track { --g: clamp(0.8rem, 1.4vw, 1.2rem); display: flex; gap: var(--g); padding-right: var(--g); width: max-content; animation: wnRoll 48s linear infinite; }
+.wn__rib:hover .wn__track, .wn.is-off .wn__track { animation-play-state: paused; }
+.wn__c { position: relative; display: flex; flex-direction: column; gap: 0.6rem; width: clamp(15rem, 22vw, 19rem); padding: 1rem 1.1rem 1.15rem; background: #f3f0e6; color: #111; text-decoration: none; transform: rotate(var(--tilt, 0deg)); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45); clip-path: polygon(0 3%, 6% 0, 14% 2%, 24% 0, 36% 2%, 48% 0, 60% 2%, 72% 0, 84% 2%, 94% 0, 100% 3%, 99% 50%, 100% 97%, 92% 100%, 80% 98%, 66% 100%, 52% 98%, 38% 100%, 24% 98%, 10% 100%, 0 97%, 1% 50%); transition: transform 0.35s var(--spring); }
+.wn__c:hover, .wn__c:focus-visible { transform: rotate(0deg) scale(1.04); }
+.wn__c:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.wn__src { display: flex; justify-content: space-between; gap: 0.6rem; padding-bottom: 0.45rem; border-bottom: 1px solid rgba(0, 0, 0, 0.25); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.wn__src b { font-weight: 800; }
+.wn__src span { color: #555; font-variant-numeric: tabular-nums; }
+.wn__h { font-family: var(--f-display); font-weight: 700; font-size: 1.08rem; line-height: 1.22; }
+.wn__h mark { padding: 0 0.2em; background: linear-gradient(transparent 12%, var(--accent) 12%, var(--accent) 92%, transparent 92%); color: #000; font-weight: 800; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@keyframes wnRoll { to { transform: translateX(-50%); } }
+@media (max-width: 760px) { .wn__c { width: 14rem; padding: 0.85rem 0.9rem 1rem; } .wn__h { font-size: 0.98rem; } .wn__track { animation-duration: 36s; } }
+@media (prefers-reduced-motion: reduce) { .wn__track { animation: none; } .wn__rib { overflow-x: auto; } }
