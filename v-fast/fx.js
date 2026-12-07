@@ -355,7 +355,8 @@
       if (still || seen[g.key] || g.done) { finalFrame(g); seen[g.key] = 1; if (c.classList.contains("cc--top")) c.classList.add("fxg-still"); }
       else wait.push(c);
     });
-    if (!wait.length) return;
+    loopOn();
+    if (!wait.length) { st8.ready = true; return; }
     var s = st8;
     s.io = new IntersectionObserver(function (es) {
       if (s !== st8) return;
@@ -379,6 +380,27 @@
     s.timer = setTimeout(function () { s.timer = 0; s.ready = true; pump(); }, 250);
   }
 
+  /* an endless loop, like a gif: once the first stories have played, the cards on screen replay theirs one
+     after another, a calm pause between them. One rectangle check per tick; nothing runs off screen. */
+  var LOOP = 2600, loopT = 0, loopI = 0;
+  function onScreen(c) {
+    var r = c.getBoundingClientRect(), w = c.offsetWidth;
+    if (!r.width || (w && r.width / w < 0.7)) return false;
+    var vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    return vis >= r.height * 0.6;
+  }
+  function loopTick() {
+    var s = st8;
+    if (!s || !s.ready || s.cur || s.timer || s.queue.length || D.hidden || reduced() || !gs()) return;
+    var cards = [].slice.call(s.sec.querySelectorAll("a.cc.cc--s")).filter(function (c) { return c.__fxg && onScreen(c); });
+    if (!cards.length) return;
+    var c = cards[loopI++ % cards.length], g = c.__fxg;
+    if (g.tl) { g.tl.kill(); g.tl = null; }
+    g.done = false;
+    play(g);
+  }
+  function loopOn() { clearInterval(loopT); loopT = setInterval(loopTick, LOOP); }
+
   var tm = 0;
   function later() { clearTimeout(tm); tm = setTimeout(setup, 60); } /* after the page has painted its cards */
 
@@ -386,7 +408,7 @@
   function dressAll() { [].forEach.call(D.querySelectorAll(".nv a.cc.cc--s"), dress); }
   dressAll();
 
-  W.addEventListener("vf:route", function () { stop(); later(); });
+  W.addEventListener("vf:route", function () { stop(); later(); if (!niche()) clearInterval(loopT); });
   W.addEventListener("hashchange", function () { if (!niche()) stop(); });
   /* a hidden tab: nothing starts; back on screen, the cards in view queue again */
   D.addEventListener("visibilitychange", function () {
@@ -406,15 +428,14 @@
 })();
 ;
 /* ---- fx/taskdemo.js ---- */
-/* fx/taskdemo.js: the task page's one story, played once.
+/* fx/taskdemo.js: the task page's one story, then played again in a loop (see loopAgain).
    The phone #ph, driven through window.PH: the "without me" side stands still and whole for 3 s
    (the message, its time, the red tag, the loss line), the handle sweeps once to "with me", that side
    answers (typing dots for half a second, the lime reply, the lime gain line) and the phone holds there
    for good (REST). Once per task per session (sessionStorage "demo:<niche>/<task>"); a task already seen
    and reduced motion show that final frame at once, still. Any touch on the phone stops the story where
    it is, everything readable. The "with me" answer also plays when the visitor drags the handle there.
-   Nothing else on the task page moves: the three steps are still (a thin grey connector in CSS), Order
-   does not breathe. Adds no words: every element it draws is aria-hidden decoration. */
+   The three steps loop in CSS (style.css, stepOn); Order does not breathe. Adds no words: every element it draws is aria-hidden decoration. */
 (function () {
   "use strict";
   if (window.__fxTaskDemo) return;
@@ -422,7 +443,7 @@
 
   var NS = "http://www.w3.org/2000/svg";
   var REST = 8;   /* the story ends resting on "with me"; a split at 50% would cut both texts mid-word */
-  var HOLD = 3;   /* seconds the whole "without me" side stands before the sweep */
+  var HOLD1 = 3;   /* seconds the whole "without me" side stands before the sweep */
   var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reduced() { return !!(mq && mq.matches); }
   function G() { return window.gsap || null; }
@@ -456,6 +477,22 @@
   var demo = null;         /* { stage } while the story runs */
   var paused = false, phSeen = 0, phIO = null, mo = null, waitT = 0;
   var lastPos = 86, armed = true, withBusy = null, rest = false;
+  /* an endless loop, like a gif: after resting on "with me" the handle slides back and the story plays
+     again, until the visitor takes the phone. Only while the phone is on screen and the tab is visible. */
+  var mine = false, loopT = 0, REPLAY = 5, HOLD2 = 2.2;
+  function loopLater(s) { clearTimeout(loopT); loopT = setTimeout(loopAgain, (s || REPLAY) * 1000); }
+  function loopAgain() {
+    loopT = 0;
+    if (!cur || !cur.phone || mine || reduced() || !G()) return;
+    if (demo || withBusy || document.hidden || phSeen < 0.6) { loopLater(1.5); return; }
+    var g = G(), h = ph(); if (!h) return;
+    armed = false;
+    var o = { p: pos() };
+    h.classList.add("td-sweep");
+    keep(g.to(o, { p: 86, duration: 0.8, ease: "power2.inOut", onUpdate: function () { setPos(o.p, false); }, onComplete: function () {
+      unSweep(); clearAll(); h.classList.remove("td-split"); lastPos = 86; rest = false; startDemo(true);
+    } }));
+  }
 
   function ph() { return document.getElementById("ph"); }
   function sceneEl() { return document.getElementById("scene"); }
@@ -565,12 +602,12 @@
 
   /* ---------- the story ---------- */
   function canDemo() { return !!(G() && cur && cur.phone && !reduced() && !seen() && ph() && !sceneEl().hidden); }
-  function startDemo() {
-    if (demo || !canDemo()) return;
-    var g = G(), h = ph();
+  function startDemo(again) {
+    if (demo || !(again ? !!(G() && cur && cur.phone && !reduced() && ph() && !sceneEl().hidden) : canDemo())) return;
+    var g = G(), h = ph(), HOLD = again ? HOLD2 : HOLD1;
     markSeen();
-    demo = { stage: "hold" };
-    document.documentElement.classList.add("td-run");
+    demo = { stage: "hold", again: !!again };
+    if (!again) document.documentElement.classList.add("td-run");
     if (window.PH.stop) window.PH.stop();
     setPos(86, false); lastPos = 86; armed = true;
     /* 1) the whole "without me" side, still, for 3 s */
@@ -590,6 +627,7 @@
     demo = null;
     document.documentElement.classList.remove("td-run");
     restFrame();
+    loopLater();
   }
   /* any touch on the phone: stop where it is, everything readable */
   function unSweep() { var h = ph(); if (h && h.classList.contains("td-sweep")) { h.classList.remove("td-sweep"); setPos(pos(), false); } }
@@ -613,6 +651,7 @@
     var h = ph(); if (h) h.classList.remove("td-split");
     $$(".td-host").forEach(function (e) { e.classList.remove("td-host"); });
     phSeen = 0; paused = false; rest = false;
+    mine = false; clearTimeout(loopT); loopT = 0;
     cur = null;
   }
   function tryStart() {
@@ -634,18 +673,20 @@
     lastPos = pos(); armed = lastPos > 30;
     if ("MutationObserver" in window) { mo = new MutationObserver(onPos); mo.observe(h, { attributes: true, attributeFilter: ["style"] }); }
     /* reduced motion, no GSAP, or the story already seen in this session: its final frame, still */
-    if (reduced() || !G() || seen()) { markSeen(); restFrame(); return; }
+    var again = !reduced() && !!G() && seen();
+    if (reduced() || !G() || seen()) { markSeen(); restFrame(); if (!again) return; }
     /* the price row waits for the story (or the first touch, or a scroll past the phone) */
-    document.documentElement.classList.add("td-run");
+    else document.documentElement.classList.add("td-run");
     phIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         phSeen = e.intersectionRatio;
         if (!demo && !e.isIntersecting && e.boundingClientRect.top < 0) document.documentElement.classList.remove("td-run");
         if (!demo && !seen()) tryStart();
-        else if (demo) { pauseAll(document.hidden || phSeen < 0.2); document.documentElement.classList.toggle("td-run", phSeen >= 0.2); }
+        else if (demo) { pauseAll(document.hidden || phSeen < 0.2); if (!demo.again) document.documentElement.classList.toggle("td-run", phSeen >= 0.2); }
       });
     }, { threshold: [0, 0.2, 0.6, 0.9, 1] });
     phIO.observe(h);
+    if (again) loopLater(3);
     addEventListener("scroll", onScroll, { passive: true });
   }
   /* the phone was drawn again for the same task (language switch or new content) */
@@ -655,7 +696,7 @@
     if (demo || withBusy) cancel();
     /* a language switch in the middle of the story plays it again, in the new language */
     if (replay) { try { sessionStorage.removeItem(key()); } catch (e) {} setPos(86, false); var h = ph(); if (h) h.classList.remove("td-split"); tryStart(); return; }
-    if (rest) restFrame();
+    if (rest) { restFrame(); loopLater(); }
   }
 
   /* the visitor took the phone: a story that has not started yet never starts on this task */
@@ -663,7 +704,7 @@
     var h = ph();
     if (!h || h.__tdHooked) return;
     h.__tdHooked = true;
-    function took() { rest = false; document.documentElement.classList.remove("td-run"); if (cur) markSeen(); clearTimeout(waitT); waitT = 0; }
+    function took() { mine = true; clearTimeout(loopT); loopT = 0; rest = false; document.documentElement.classList.remove("td-run"); if (cur) markSeen(); clearTimeout(waitT); waitT = 0; }
     h.addEventListener("pointerdown", function () { took(); cancel(); }, true);
     var k = document.getElementById("phKnob");
     if (k) k.addEventListener("keydown", function (e) { if (/^(Arrow|Home|End)/.test(e.key)) { took(); cancel(); } }, true);

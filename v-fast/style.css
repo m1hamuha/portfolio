@@ -2151,3 +2151,9 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
   .proof__fear s, .proof__dots i, .proof__det, .proof__more i { transition: none !important; }
   .proof.is-live .proof__dots i, .proof__ok::after, .l3steps li > span, .l3steps li > span .ico, .l3steps li::after { animation: none !important; }
 }
+
+/* less text on the service pages: the "Example" tag in the try box's head says it; only the full-demo link stays */
+.try__foot > span { display: none; }
+.try__foot:not(:has(a)) { display: none; }
+/* tablet: the steps stand in one column, so the sideways connector has nothing to join */
+@media (min-width: 761px) and (max-width: 1099px) { .l3steps:not(.open) li::after { display: none; } }

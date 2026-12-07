@@ -97,7 +97,8 @@
     range.addEventListener("pointerdown", stop);
     range.addEventListener("keydown", stop);
     if (reduce) return;
-    for (var i = 1; i < PAIRS.length; i++) { new Image().src = "./img/pair-" + PAIRS[i] + "-before.webp"; new Image().src = "./img/pair-" + PAIRS[i] + "-after.webp"; }
+    /* the other photo pairs load only once this slider is on screen (a light first load) */
+    function preload() { for (var i = 1; i < PAIRS.length; i++) { new Image().src = "./img/pair-" + PAIRS[i] + "-before.webp"; new Image().src = "./img/pair-" + PAIRS[i] + "-after.webp"; } }
 
     function sweep(now) {
       if (touched) return;
@@ -120,7 +121,7 @@
     var started = false;
     whenVisible(cmp, function () {
       if (started) return;
-      started = true;
+      started = true; preload();
       timers.cmp = setTimeout(function () { requestAnimationFrame(sweep); }, 900);
     }, function () {});
   })();
@@ -1095,6 +1096,8 @@
     if (location.hash === "#contact") requestAnimationFrame(function () { fitTa($('#form [name="message"]')); });
     if (nowN && ctxNiche) store("lastNiche", ctxNiche);
     if (l3ctx && !l3.hidden) { store("lastNiche", l3ctx[0]); store("lastTask", l3ctx[0] + "/" + l3ctx[1]); }
+    /* a video's cover picture loads only when its page is shown */
+    $$("video[data-poster]").forEach(function (v) { if (v.offsetParent && !v.poster) v.poster = v.dataset.poster; });
     window.dispatchEvent(new CustomEvent("vf:route", { detail: { hash: location.hash, from: from && !home.hidden ? from : null, niche: ctxNiche, task: l3ctx && !l3.hidden ? l3ctx[1] : null, order: order, orderNiche: orderNiche } })); /* sizes changed: carousels re-centre */
   }
   window.addEventListener("hashchange", routeAll);
