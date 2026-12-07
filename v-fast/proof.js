@@ -97,7 +97,7 @@
   function build(root, id) {
     var f = FACT[id], l = lang(), L = T[l], x = L[id], s = SRC[f.src];
     root.innerHTML = ""; root.hidden = false;
-    root.classList.remove("is-on", "is-open");
+    root.classList.remove("is-on", "is-open", "is-live");
     root.classList.toggle("proof--warn", !!f.warn);
     root.style.setProperty("--n", f.n);
 
@@ -108,6 +108,7 @@
     for (var j = 0; j < 100; j++) {
       /* filled from the bottom row up, like a level rising */
       var d = el("i"), i = (9 - Math.floor(j / 10)) * 10 + (j % 10);
+      d.style.setProperty("--w", (j % 10) + (9 - Math.floor(j / 10)));   /* place in the endless wave: bottom-left first */
       if (i < wasN) { d.className = "w"; d.style.setProperty("--d", i); }
       else if (i < f.n) { d.className = "o"; d.style.setProperty("--d", i - wasN); }
       grid.appendChild(d);
@@ -133,6 +134,7 @@
     /* source row: who said it and when, always visible; the detail opens on a tap */
     var row = el("div", "proof__src");
     var a = el("a", "proof__chip"); a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+    a.insertAdjacentHTML("beforeend", '<span class="proof__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>');
     a.appendChild(el("b", null, s.name)); a.appendChild(el("span", null, date(s.d, l)));
     a.insertAdjacentHTML("beforeend", '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
     a.setAttribute("aria-label", s.name + ", " + date(s.d, l) + ". " + L.open);
@@ -158,6 +160,8 @@
     function play() {
       if (played) return; played = true;
       root.classList.add("is-on");
+      /* once the dots have lit up, they keep breathing in a slow wave, like a looping gif */
+      clearTimeout(root._lt); root._lt = setTimeout(function () { root.classList.add("is-live"); }, 1700);
       if (x.big || reduce.matches) { nEl.textContent = x.big || num(f.n, l) + "%"; return; }
       var t0 = 0, dur = 1100, delay = 350;
       function step(t) {
