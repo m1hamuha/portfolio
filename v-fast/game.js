@@ -315,6 +315,7 @@
   function check() { visible = !sec.hidden; queue(); }
   new MutationObserver(check).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
   document.addEventListener("visibilitychange", function () { last = 0; queue(); });
+  window.addEventListener("pageshow", function () { last = 0; check(); });
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; last = 0; queue(); }, { threshold: 0.15 }).observe(root);
   else inView = true;
   window.addEventListener("vf:lang", function () { build(); reset("attract"); setMode("attract"); seed(); });

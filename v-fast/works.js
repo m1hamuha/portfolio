@@ -70,5 +70,7 @@
   function check() { if (sec.hidden || document.hidden) stop(); else start(); }
   new MutationObserver(check).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
   document.addEventListener("visibilitychange", check);
+  window.addEventListener("pageshow", check);
+  window.addEventListener("pagehide", stop);
   check();
 })();

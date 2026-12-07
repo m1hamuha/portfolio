@@ -52,6 +52,7 @@
   function check() { root.classList.toggle("is-off", sec.hidden || document.hidden); }
   new MutationObserver(check).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
   document.addEventListener("visibilitychange", check);
+  window.addEventListener("pageshow", check); /* back from an article, also from the back-forward cache */
   window.addEventListener("vf:lang", build);
   build(); check();
 })();
