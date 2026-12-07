@@ -176,7 +176,7 @@
     }
     if (root._io) root._io.disconnect();
     if (!("IntersectionObserver" in window)) { play(); return; }
-    root._io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { play(); root._io.disconnect(); } }, { threshold: 0.45 });
+    root._io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { play(); root._io.disconnect(); } }, { threshold: 0.25 });
     root._io.observe(root);
   }
 
@@ -200,6 +200,19 @@
   window.addEventListener("vf:lang", function () { render(); fixed(); });
   window.addEventListener("hashchange", function () { if (!/^#\/for\/[^/]+\/[^/]+/.test(location.hash)) { cur = null; var r = slot(); if (r) { r.hidden = true; r.innerHTML = ""; } } });
   fixed();
+  /* wide screens: the phone and the fact ride together on the left (style.css .l3side). When the pair is taller
+     than the window, it sticks by its bottom edge instead, so the fact under the phone is never cut off. */
+  var side = document.getElementById("l3side");
+  function sideTop() {
+    if (!side) return;
+    var h = side.offsetHeight, top = 96;
+    side.style.setProperty("--side-top", Math.min(top, innerHeight - h - 16) + "px");
+  }
+  if (side) {
+    addEventListener("resize", sideTop);
+    if ("ResizeObserver" in window) new ResizeObserver(sideTop).observe(side);
+    sideTop();
+  }
   /* the task page may have been drawn before this file loaded */
   (function boot() { var c = window.PH && window.PH.ctx && window.PH.ctx(); if (c && c[0] && c[1] && /^#\/for\//.test(location.hash)) { cur = { niche: c[0], task: c[1] }; render(); } })();
 })();

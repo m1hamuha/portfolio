@@ -2182,3 +2182,28 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 }
 /* tablet: the task page is one column; the phone, steps, fact and try box share one width */
 @media (min-width: 761px) and (max-width: 1099px) { #l3 #proof, #l3 #try { max-width: 40rem; } }
+
+/* ===== task page, wide screen: the left column is filled (Dec 2026) =====
+   The phone and the fact card ride together on the left while the right column scrolls; both loop.
+   On narrower screens the wrapper disappears (display: contents) and the order stays phone, fact. */
+.l3side { display: contents; }
+@media (min-width: 1100px) and (min-height: 600px) {
+  .l3:has(#l3demo:empty) .l3side { grid-column: 1; grid-row: 1 / span 12; align-self: start; position: sticky; top: var(--side-top, 6rem); display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .l3:has(#l3demo:empty) .l3side .scene { position: static; width: 100%; }
+  .l3:has(#l3demo:empty) .l3side .hand { width: min(100%, 30rem); }
+  .l3:has(#l3demo:empty) .l3side .scene { gap: 0; }
+  .l3:has(#l3demo:empty) .l3side .scene__hint { display: none; }
+  .l3:has(#l3demo:empty) .l3side #proof { width: 100%; max-width: 30rem; margin: 0; }
+  .l3side .proof__card { padding: 1rem 1.25rem; gap: 0 1rem; grid-template-columns: minmax(0, 1fr) 8.5rem; grid-template-areas: "fear fear" "big dots" "line dots" "leg dots"; align-items: center; }
+  .l3side .proof__txt { display: contents; }
+  .l3side .proof__fear { grid-area: fear; } .l3side .proof__big { grid-area: big; } .l3side .proof__line { grid-area: line; align-self: start; } .l3side .proof__leg { grid-area: leg; }
+  .l3side .proof__dots { grid-area: dots; align-self: center; }
+  .l3side .proof__dots { max-width: 8.5rem; gap: 3px; }
+  .l3side .proof__fear { font-size: 0.9rem; margin-bottom: 0.35rem; }
+  .l3side .proof__n { font-size: 3rem; }
+  .l3side .proof__line { font-size: 1rem; max-width: none; }
+  .l3side .proof__leg { margin-top: 0.4rem; font-size: 0.8rem; }
+  .l3side .proof__src { margin-top: 0.5rem; }
+  .l3side .proof__chip { min-height: 40px; }
+}
+/* a low wide window: the column simply scrolls with the page */
