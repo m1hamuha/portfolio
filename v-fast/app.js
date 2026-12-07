@@ -1072,7 +1072,9 @@
   window.addEventListener("scroll", function () { if (location.hash === lastHash) ys[lastHash] = window.pageYOffset; }, { passive: true });
   function store(k, v) { try { localStorage.setItem("vf." + k, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {} }
   function stored(k) { try { var v = localStorage.getItem("vf." + k); return v && v.charAt(0) === "[" ? JSON.parse(v) : v; } catch (e) { return null; } }
-  window.VF = { store: store, stored: stored, lang: function () { return lang; }, t: t, content: function (n, sid) { return content(n, sid); } };
+  window.VF = { store: store, stored: stored, lang: function () { return lang; }, t: t, content: function (n, sid) { return content(n, sid); },
+    /* a package picked on the works page: the contact form names it, with its business */
+    order: function (id, niche) { if (!ORD[id]) return; setOrder(id, niche, location.hash); window.dispatchEvent(new CustomEvent("vf:order", { detail: { niche: niche, order: id } })); } };
   function routeAll() {
     var fm = lastHash.match(/^#\/for\/([a-z]+)/), from = fm ? fm[1] : (/^#\/firm/.test(lastHash) ? "firm" : null);
     var backY = depth(location.hash) < depth(lastHash) && ys[location.hash] || 0; /* Back to a list: its place, not the top */
