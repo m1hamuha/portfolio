@@ -92,7 +92,7 @@
     </script>
     <link rel="preload" href="./fonts/piazzolla-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/golos-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./style.css?v=6d4c34af" />
+    <link rel="stylesheet" href="./style.css?v=b9fd5cb4" />
   </head>
   <body>
     <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -1449,15 +1449,17 @@
             <h2 class="svc__h" data-i18n="wk.h" tabindex="-1">Examples of my work</h2>
             <p class="works__note" data-i18n="wk.note">Made as examples. Yours will use your own photos and data.</p>
           </header>
+          <section class="sg" id="sgame" aria-label="Game: Saturday at the salon"></section>
           <div class="works__grid">
             <figure class="wk wk--cmp">
-              <div class="wk__media wcmp" id="wcmp" style="--pos: 50%">
-                <img class="wcmp__a" id="wcmpA" loading="lazy" src="./img/pair-can-after.webp" alt="" width="1000" height="1250" />
-                <div class="wcmp__b"><img id="wcmpB" loading="lazy" src="./img/pair-can-before.webp" alt="" width="1000" height="1250" /></div>
-                <div class="wcmp__line" aria-hidden="true"><span><svg class="ico"><use href="#i-drag" /></svg></span></div>
+              <div class="wk__media wscr" id="wscr">
+                <img class="wscr__a" id="wscrA" loading="lazy" src="./img/pair-can-after.webp" alt="" width="1000" height="1250" />
+                <canvas class="wscr__c" aria-hidden="true"></canvas>
                 <span class="wcmp__lbl wcmp__lbl--b" data-i18n="cr.before">Before</span>
                 <span class="wcmp__lbl wcmp__lbl--a" data-i18n="cr.after">After</span>
-                <input type="range" min="0" max="100" value="50" aria-label="Before / after" data-i18n-aria="cr.aria" />
+                <span class="wscr__hint" aria-hidden="true"><span class="wscr__hand"><svg class="ico"><use href="#i-drag" /></svg></span><b data-i18n="wk.scr">Rub out the phone photo</b></span>
+                <button class="wscr__show" type="button" data-i18n="wk.show">Show the result</button>
+                <button class="wscr__next" type="button"><span data-i18n="wk.next">Next photo</span><svg class="ico"><use href="#i-arrow" /></svg></button>
               </div>
               <figcaption><b data-i18n="wk.photo">Product photo from a phone shot</b><a href="#/for/shop/content"><span data-i18n="wk.want">I want this</span> · <span data-i18n="pr.from">from</span> €1<svg class="ico"><use href="#i-arrow" /></svg></a></figcaption>
             </figure>
@@ -1465,11 +1467,12 @@
               <div class="wk__media">
                 <video id="wreel" muted playsinline loop preload="none" data-poster="./img/reel-1-poster.jpg" aria-label="Product video ad samples" data-i18n-aria="wk.reel"></video>
                 <div class="wk__bars" aria-hidden="true"><i></i><i></i><i></i></div>
+                <span class="wk__tap" aria-hidden="true" data-i18n="wk.tap">Tap for the next one</span>
               </div>
               <figcaption><b data-i18n="wk.reel">Short product videos</b><a href="#/for/shop/content"><span data-i18n="wk.want">I want this</span><svg class="ico"><use href="#i-arrow" /></svg></a></figcaption>
             </figure>
             <figure class="wk wk--ads">
-              <div class="wk__media wads" id="wads"></div>
+              <div class="wk__media wdeck" id="wads"><span class="wdeck__hint" aria-hidden="true"><svg class="ico"><use href="#i-drag" /></svg><b data-i18n="wk.swipe">Swipe</b></span></div>
               <figcaption><b data-i18n="wk.ads">Ad pictures and posts</b><a href="#/for/shop/social"><span data-i18n="wk.want">I want this</span><svg class="ico"><use href="#i-arrow" /></svg></a></figcaption>
             </figure>
             <a class="wk wk--app wk--slot" href="../slotsaver/" target="_blank" rel="noopener">
@@ -1715,15 +1718,16 @@
         <button type="submit" class="bot__send" aria-label="Send" data-i18n-aria="bot.send"><svg class="ico ph"><use href="#l-send-plane" /></svg></button>
       </form>
     </div>
-    <script src="./i18n.js?v=4f5b8b06"></script>
+    <script src="./i18n.js?v=d94e3f44"></script>
     <script>window.FUNNEL = {"niches": {"salon": [["bot", "nl.salon.bot"], ["mail", "nl.salon.mail"], ["reviews", "nl.salon.reviews"], ["social", "nl.salon.social"], ["site", "nl.salon.site"], ["content", "nl.salon.content"]], "cafe": [["bot", "nl.cafe.bot"], ["mail", "nl.cafe.mail"], ["reviews", "nl.cafe.reviews"], ["reports", "nl.cafe.reports"], ["social", "nl.cafe.social"], ["hiring", "nl.cafe.hiring"], ["site", "nl.cafe.site"], ["content", "nl.cafe.content"]], "shop": [["reviews", "nl.shop.reviews"], ["site", "nl.shop.site"], ["reports", "nl.shop.reports"], ["social", "nl.shop.social"], ["hiring", "nl.shop.hiring"], ["content", "nl.shop.content"], ["bot", "nl.shop.bot"]], "trades": [["bot", "nl.trades.bot"], ["docs", "nl.trades.docs"], ["leads", "nl.trades.leads"], ["reviews", "nl.trades.reviews"], ["site", "nl.trades.site"], ["mail", "nl.trades.mail"], ["hiring", "nl.trades.hiring"], ["reports", "nl.trades.reports"]], "fitness": [["bot", "nl.fitness.bot"], ["mail", "nl.fitness.mail"], ["leads", "nl.fitness.leads"], ["social", "nl.fitness.social"], ["reviews", "nl.fitness.reviews"], ["content", "nl.fitness.content"], ["site", "nl.fitness.site"], ["hiring", "nl.fitness.hiring"]], "clinic": [["mail", "nl.clinic.mail"], ["bot", "nl.clinic.bot"], ["reviews", "nl.clinic.reviews"], ["hiring", "nl.clinic.hiring"], ["leads", "nl.clinic.leads"], ["site", "nl.clinic.site"]], "cleaning": [["hiring", "nl.cleaning.hiring"], ["bot", "nl.cleaning.bot"], ["leads", "nl.cleaning.leads"], ["mail", "nl.cleaning.mail"], ["reviews", "nl.cleaning.reviews"], ["docs", "nl.cleaning.docs"], ["reports", "nl.cleaning.reports"], ["site", "nl.cleaning.site"], ["assistant", "nl.cleaning.assistant"]], "office": [["leads", "nl.office.leads"], ["docs", "nl.office.docs"], ["bot", "nl.office.bot"], ["mail", "nl.office.mail"], ["reports", "nl.office.reports"], ["hiring", "nl.office.hiring"], ["assistant", "nl.office.assistant"]], "other": [["bot", "d.bot"], ["reviews", "d.reviews"], ["leads", "d.leads"], ["mail", "d.mail"], ["social", "d.social"], ["reports", "d.reports"], ["site", "d.site"], ["hiring", "d.hiring"], ["docs", "d.docs"], ["content", "d.content"]]}, "icons": {"salon": "scissors", "cafe": "coffee", "shop": "shopping-bag", "trades": "wrench", "fitness": "dumbbell", "clinic": "stethoscope", "cleaning": "spray-can", "office": "building-2", "other": "sparkles"}, "sv": {"social": {"icon": "calendar-days", "amt": "€10", "per": true}, "bot": {"icon": "bot", "amt": "€79", "per": false}, "content": {"icon": "image", "amt": "€1", "per": false}, "reports": {"icon": "chart-column", "amt": "€19", "per": false}, "docs": {"icon": "file-text", "amt": "€19", "per": false}, "reviews": {"icon": "star", "amt": "€15", "per": false}, "data": {"icon": "search", "amt": "€29", "per": false}, "site": {"icon": "globe", "amt": "€29", "per": false}, "leads": {"icon": "contact", "amt": "€29", "per": false}, "mail": {"icon": "bell-ring", "amt": "€19", "per": false}, "translate": {"icon": "languages", "amt": "€5", "per": false}, "assistant": {"icon": "message-square-more", "amt": "€49", "per": false}, "hiring": {"icon": "hiring", "amt": "€15", "per": false}}};</script>
     <script src="./content.js?v=bfde6983" async onload="window.dispatchEvent(new Event('content'))"></script>
-    <script src="./app.js?v=b628607e"></script>
+    <script src="./app.js?v=3f170b3d"></script>
     <script src="./vendor/gsap.min.js" defer></script>
     <script src="./vendor/ScrollTrigger.min.js" defer></script>
     <script src="./motion.js?v=5b0e621f" defer></script>
     <script src="./mascot.js?v=09a15b69" defer></script>
-    <script src="./works.js?v=cfddeea8" defer></script>
+    <script src="./works.js?v=4f17169a" defer></script>
+    <script src="./game.js?v=fed04f55" defer></script>
     <script src="./try.js?v=0ca243bd" defer></script>
     <script src="./fx.js?v=2992b971" defer></script>
     <script src="./proof.js?v=06c25528" defer></script>
