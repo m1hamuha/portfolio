@@ -353,7 +353,8 @@
       if (still || seen[g.key] || g.done) { finalFrame(g); seen[g.key] = 1; if (c.classList.contains("cc--top")) c.classList.add("fxg-still"); }
       else wait.push(c);
     });
-    if (!wait.length) return;
+    loopOn();
+    if (!wait.length) { st8.ready = true; return; }
     var s = st8;
     s.io = new IntersectionObserver(function (es) {
       if (s !== st8) return;
@@ -377,6 +378,27 @@
     s.timer = setTimeout(function () { s.timer = 0; s.ready = true; pump(); }, 250);
   }
 
+  /* an endless loop, like a gif: once the first stories have played, the cards on screen replay theirs one
+     after another, a calm pause between them. One rectangle check per tick; nothing runs off screen. */
+  var LOOP = 2600, loopT = 0, loopI = 0;
+  function onScreen(c) {
+    var r = c.getBoundingClientRect(), w = c.offsetWidth;
+    if (!r.width || (w && r.width / w < 0.7)) return false;
+    var vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    return vis >= r.height * 0.6;
+  }
+  function loopTick() {
+    var s = st8;
+    if (!s || !s.ready || s.cur || s.timer || s.queue.length || D.hidden || reduced() || !gs()) return;
+    var cards = [].slice.call(s.sec.querySelectorAll("a.cc.cc--s")).filter(function (c) { return c.__fxg && onScreen(c); });
+    if (!cards.length) return;
+    var c = cards[loopI++ % cards.length], g = c.__fxg;
+    if (g.tl) { g.tl.kill(); g.tl = null; }
+    g.done = false;
+    play(g);
+  }
+  function loopOn() { clearInterval(loopT); loopT = setInterval(loopTick, LOOP); }
+
   var tm = 0;
   function later() { clearTimeout(tm); tm = setTimeout(setup, 60); } /* after the page has painted its cards */
 
@@ -384,7 +406,7 @@
   function dressAll() { [].forEach.call(D.querySelectorAll(".nv a.cc.cc--s"), dress); }
   dressAll();
 
-  W.addEventListener("vf:route", function () { stop(); later(); });
+  W.addEventListener("vf:route", function () { stop(); later(); if (!niche()) clearInterval(loopT); });
   W.addEventListener("hashchange", function () { if (!niche()) stop(); });
   /* a hidden tab: nothing starts; back on screen, the cards in view queue again */
   D.addEventListener("visibilitychange", function () {
