@@ -1,1 +1,217 @@
+s_image_to_3d.py", line 278, in sample_sparse_structure
+    z_s = self.sparse_structure_sampler.sample(
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/app/trellis/pipelines/samplers/flow_euler.py", line 283, in sample
+    return super().sample(model, noise, cond, steps, rescale_t, verbose, neg_cond=neg_cond, cfg_strength=cfg_strength, cfg_interval=cfg_interval, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/app/trellis/pipelines/samplers/flow_euler.py", line 112, in sample
+    out = self.sample_once(model, sample, t, t_prev, cond, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/app/trellis/pipelines/samplers/flow_euler.py", line 73, in sample_once
+    pred_x_0, pred_eps, pred_v = self._get_model_prediction(model, x_t, t, cond, **kwargs)
+  File "/app/trellis/pipelines/samplers/flow_euler.py", line 43, in _get_model_prediction
+    pred_v = self._inference_model(model, x_t, t, cond, **kwargs)
+  File "/app/trellis/pipelines/samplers/guidance_interval_mixin.py", line 11, in _inference_model
+    pred = super()._inference_model(model, x_t, t, cond, **kwargs)
+  File "/app/trellis/pipelines/samplers/flow_euler.py", line 40, in _inference_model
+    return model(x_t, t, cond, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/app/trellis/models/sparse_structure_flow.py", line 183, in forward
+    h = self.input_layer(h)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/linear.py", line 117, in forward
+    return F.linear(input, self.weight, self.bias)
+RuntimeError: mat1 and mat2 must have the same dtype, but got Half and Float
++ echo '3d ok'
+3d ok
++ cd /tmp/fen/out
++ python3 -m venv /tmp/fen/venv-voice
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.10-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /tmp/fen/venv-voice/bin/python3
+
++ echo 'voice failed'
+voice failed
++ ls -la /tmp/fen/out
++ echo done
++ sleep 7200
++ id
+uid=1000(appuser) gid=1000(appuser) groups=1000(appuser)
++ df -h /tmp
++ tail -1
+overlay          80G   16M   80G   1% /
++ which python3 curl
+/usr/bin/python3
++ BR=https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec
++ for v in front front_right right back_right back back_left left front_left
++ dl https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/front.png /tmp/fen/in/front.png
++ python3 -c 'import sys,urllib.request as u;open(sys.argv[2],'\''wb'\'').write(u.urlopen(sys.argv[1]).read())' https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/front.png /tmp/fen/in/front.png
++ for v in front front_right right back_right back back_left left front_left
++ dl https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/front_right.png /tmp/fen/in/front_right.png
++ python3 -c 'import sys,urllib.request as u;open(sys.argv[2],'\''wb'\'').write(u.urlopen(sys.argv[1]).read())' https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/front_right.png /tmp/fen/in/front_right.png
++ for v in front front_right right back_right back back_left left front_left
++ dl https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/right.png /tmp/fen/in/right.png
++ python3 -c 'import sys,urllib.request as u;open(sys.argv[2],'\''wb'\'').write(u.urlopen(sys.argv[1]).read())' https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/right.png /tmp/fen/in/right.png
++ for v in front front_right right back_right back back_left left front_left
++ dl https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/back_right.png /tmp/fen/in/back_right.png
++ python3 -c 'import sys,urllib.request as u;open(sys.argv[2],'\''wb'\'').write(u.urlopen(sys.argv[1]).read())' https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/back_right.png /tmp/fen/in/back_right.png
++ for v in front front_right right back_right back back_left left front_left
++ dl https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/back.png /tmp/fen/in/back.png
++ python3 -c 'import sys,urllib.request as u;open(sys.argv[2],'\''wb'\'').write(u.urlopen(sys.argv[1]).read())' https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/back.png /tmp/fen/in/back.png
++ for v in front front_right right back_right back back_left left front_left
++ dl https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/back_left.png /tmp/fen/in/back_left.png
++ python3 -c 'import sys,urllib.request as u;open(sys.argv[2],'\''wb'\'').write(u.urlopen(sys.argv[1]).read())' https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/back_left.png /tmp/fen/in/back_left.png
++ for v in front front_right right back_right back back_left left front_left
++ dl https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/left.png /tmp/fen/in/left.png
++ python3 -c 'import sys,urllib.request as u;open(sys.argv[2],'\''wb'\'').write(u.urlopen(sys.argv[1]).read())' https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/left.png /tmp/fen/in/left.png
++ for v in front front_right right back_right back back_left left front_left
++ dl https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/front_left.png /tmp/fen/in/front_left.png
++ python3 -c 'import sys,urllib.request as u;open(sys.argv[2],'\''wb'\'').write(u.urlopen(sys.argv[1]).read())' https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/in/front_left.png /tmp/fen/in/front_left.png
++ dl https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/gen.py /tmp/fen/in/gen.py
++ python3 -c 'import sys,urllib.request as u;open(sys.argv[2],'\''wb'\'').write(u.urlopen(sys.argv[1]).read())' https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/gen.py /tmp/fen/in/gen.py
++ dl https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/voice.py /tmp/fen/in/voice.py
++ python3 -c 'import sys,urllib.request as u;open(sys.argv[2],'\''wb'\'').write(u.urlopen(sys.argv[1]).read())' https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/voice.py /tmp/fen/in/voice.py
++ nvidia-smi
+Wed Dec  9 16:02:38 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.112.07             Driver Version: 595.112.07     CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3090        On  |   00000000:C1:00.0 Off |                  N/A |
+| 30%   25C    P8             23W /  350W |       1MiB /  24576MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
++ python3 -c 'import trellis'
++++ find / -maxdepth 5 -type d -path '*trellis/pipelines'
++++ head -1
+++ dirname /app/trellis/pipelines
++ D=/app/trellis
+++ dirname /app/trellis
++ D=/app
++ echo 'trellis found in /app'
+trellis found in /app
++ export PYTHONPATH=/app:
++ PYTHONPATH=/app:
++ cd /app
++ export SPCONV_ALGO=native ATTN_BACKEND=xformers
++ SPCONV_ALGO=native
++ ATTN_BACKEND=xformers
++ python3 /tmp/fen/in/gen.py
+[SPARSE] Backend: spconv, Attention: xformers
+Warp 1.9.1 initialized:
+   CUDA Toolkit 12.8, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 3090" (24 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     /tmp/fen/home/.cache/warp/1.9.1
+[SPARSE][CONV] spconv algo: native
+[ATTENTION] Using backend: xformers
+Downloading: "https://github.com/facebookresearch/dinov2/zipball/main" to /tmp/fen/home/.cache/torch/hub/main.zip
+/tmp/fen/home/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:43: UserWarning: xFormers is available (SwiGLU)
+  warnings.warn("xFormers is available (SwiGLU)")
+/tmp/fen/home/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:27: UserWarning: xFormers is available (Attention)
+  warnings.warn("xFormers is available (Attention)")
+/tmp/fen/home/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:33: UserWarning: xFormers is available (Block)
+  warnings.warn("xFormers is available (Block)")
+Downloading: "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_reg4_pretrain.pth" to /tmp/fen/home/.cache/torch/hub/checkpoints/dinov2_vitl14_reg4_pretrain.pth
+  0%|          | 0.00/1.13G [00:00<?, ?B/s]  1%|          | 7.25M/1.13G [00:00<00:15, 75.6MB/s]  1%|▏         | 15.4M/1.13G [00:00<00:14, 80.6MB/s]  3%|▎         | 40.6M/1.13G [00:00<00:07, 163MB/s]   6%|▌         | 68.0M/1.13G [00:00<00:05, 211MB/s]  9%|▊         | 99.0M/1.13G [00:00<00:04, 252MB/s] 11%|█▏        | 132M/1.13G [00:00<00:03, 284MB/s]  15%|█▍        | 168M/1.13G [00:00<00:03, 315MB/s] 17%|█▋        | 200M/1.13G [00:00<00:03, 321MB/s] 20%|█▉        | 231M/1.13G [00:00<00:03, 294MB/s] 23%|██▎       | 262M/1.13G [00:01<00:03, 304MB/s] 26%|██▌       | 299M/1.13G [00:01<00:02, 328MB/s] 29%|██▉       | 338M/1.13G [00:01<00:02, 351MB/s] 32%|███▏      | 372M/1.13G [00:01<00:02, 346MB/s] 35%|███▍      | 405M/1.13G [00:01<00:02, 340MB/s] 38%|███▊      | 438M/1.13G [00:01<00:02, 332MB/s] 41%|████      | 478M/1.13G [00:01<00:01, 359MB/s] 45%|████▍     | 522M/1.13G [00:01<00:01, 389MB/s] 49%|████▉     | 567M/1.13G [00:01<00:01, 413MB/s] 52%|█████▏    | 607M/1.13G [00:01<00:01, 398MB/s] 56%|█████▌    | 645M/1.13G [00:02<00:01, 363MB/s] 59%|█████▊    | 680M/1.13G [00:02<00:01, 357MB/s] 62%|██████▏   | 715M/1.13G [00:02<00:01, 346MB/s] 64%|██████▍   | 748M/1.13G [00:02<00:01, 343MB/s] 68%|██████▊   | 788M/1.13G [00:02<00:01, 362MB/s] 71%|███████▏  | 829M/1.13G [00:02<00:00, 382MB/s] 75%|███████▌  | 874M/1.13G [00:02<00:00, 407MB/s] 79%|███████▉  | 915M/1.13G [00:02<00:00, 416MB/s] 82%|████████▏ | 955M/1.13G [00:02<00:00, 365MB/s] 85%|████████▌ | 991M/1.13G [00:03<00:00, 359MB/s] 89%|████████▊ | 1.01G/1.13G [00:03<00:00, 373MB/s] 92%|█████████▏| 1.04G/1.13G [00:03<00:00, 368MB/s] 95%|█████████▍| 1.08G/1.13G [00:03<00:00, 371MB/s] 98%|█████████▊| 1.11G/1.13G [00:03<00:00, 345MB/s]100%|██████████| 1.13G/1.13G [00:03<00:00, 338MB/s]
+Traceback (most recent call last):
+  File "/tmp/fen/in/gen.py", line 36, in <module>
+    save(fn(), tag)
+  File "/tmp/fen/in/gen.py", line 28, in <lambda>
+    ("multi", lambda: pipe.run_multi_image(views, seed=7, mode="stochastic",
+AttributeError: 'TrellisImageTo3DPipeline' object has no attribute 'run_multi_image'
+Downloading data from 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx' to file '/app/rembg_cache/u2net.onnx'.
+  0%|                                               | 0.00/176M [00:00<?, ?B/s]  1%|▎                                     | 1.52M/176M [00:00<00:11, 15.2MB/s]  2%|▉                                     | 4.33M/176M [00:00<00:07, 22.8MB/s]  5%|█▊                                    | 8.21M/176M [00:00<00:05, 30.1MB/s]  7%|██▋                                   | 12.4M/176M [00:00<00:04, 34.6MB/s]  9%|███▌                                  | 16.4M/176M [00:00<00:04, 36.7MB/s] 12%|████▍                                 | 20.6M/176M [00:00<00:04, 38.6MB/s] 14%|█████▎                                | 24.5M/176M [00:00<00:03, 38.5MB/s] 16%|██████▏                               | 28.9M/176M [00:00<00:03, 40.2MB/s] 19%|███████▏                              | 33.1M/176M [00:00<00:03, 40.8MB/s] 21%|████████                              | 37.5M/176M [00:01<00:03, 41.7MB/s] 24%|█████████                             | 42.2M/176M [00:01<00:03, 43.3MB/s] 27%|██████████▏                           | 47.3M/176M [00:01<00:02, 45.8MB/s] 30%|███████████▎                          | 52.5M/176M [00:01<00:02, 47.5MB/s] 33%|████████████▎                         | 57.3M/176M [00:01<00:02, 47.8MB/s] 35%|█████████████▍                        | 62.3M/176M [00:01<00:02, 48.5MB/s] 38%|██████████████▌                       | 67.2M/176M [00:01<00:02, 48.3MB/s] 41%|███████████████▌                      | 72.4M/176M [00:01<00:02, 49.3MB/s] 44%|████████████████▋                     | 77.4M/176M [00:01<00:01, 49.7MB/s] 47%|█████████████████▊                    | 82.4M/176M [00:01<00:01, 48.9MB/s] 50%|██████████████████▉                   | 87.6M/176M [00:02<00:01, 49.8MB/s] 53%|████████████████████                  | 92.6M/176M [00:02<00:01, 50.0MB/s] 56%|█████████████████████                 | 97.7M/176M [00:02<00:01, 50.2MB/s] 58%|██████████████████████▊                | 103M/176M [00:02<00:01, 48.5MB/s] 61%|███████████████████████▊               | 108M/176M [00:02<00:01, 48.7MB/s] 64%|████████████████████████▉              | 113M/176M [00:02<00:01, 49.2MB/s] 67%|██████████████████████████             | 118M/176M [00:02<00:01, 47.7MB/s] 70%|███████████████████████████▏           | 123M/176M [00:02<00:01, 48.4MB/s] 73%|████████████████████████████▎          | 128M/176M [00:02<00:00, 49.2MB/s] 75%|█████████████████████████████▍         | 133M/176M [00:02<00:00, 49.9MB/s] 78%|██████████████████████████████▌        | 138M/176M [00:03<00:00, 48.7MB/s] 81%|███████████████████████████████▋       | 143M/176M [00:03<00:00, 49.2MB/s] 84%|████████████████████████████████▊      | 148M/176M [00:03<00:00, 49.9MB/s] 87%|█████████████████████████████████▉     | 153M/176M [00:03<00:00, 48.7MB/s] 90%|███████████████████████████████████    | 158M/176M [00:03<00:00, 49.0MB/s] 93%|████████████████████████████████████▏  | 163M/176M [00:03<00:00, 49.3MB/s] 95%|█████████████████████████████████████▏ | 168M/176M [00:03<00:00, 49.6MB/s] 98%|██████████████████████████████████████▎| 173M/176M [00:03<00:00, 48.6MB/s]  0%|                                               | 0.00/176M [00:00<?, ?B/s]100%|████████████████████████████████████████| 176M/176M [00:00<00:00, 772GB/s]
+Sampling:   0%|          | 0/25 [00:00<?, ?it/s]Sampling:   0%|          | 0/25 [00:00<?, ?it/s]
+Traceback (most recent call last):
+  File "/tmp/fen/in/gen.py", line 36, in <module>
+    save(fn(), tag)
+  File "/tmp/fen/in/gen.py", line 31, in <lambda>
+    ("front", lambda: pipe.run(views[0], seed=7,
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/app/trellis/pipelines/trellis_image_to_3d.py", line 479, in run
+    coords = self.sample_sparse_structure(cond, num_samples, sparse_structure_sampler_params)
+  File "/app/trellis/pipelines/trellis_image_to_3d.py", line 278, in sample_sparse_structure
+    z_s = self.sparse_structure_sampler.sample(
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/app/trellis/pipelines/samplers/flow_euler.py", line 283, in sample
+    return super().sample(model, noise, cond, steps, rescale_t, verbose, neg_cond=neg_cond, cfg_strength=cfg_strength, cfg_interval=cfg_interval, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/app/trellis/pipelines/samplers/flow_euler.py", line 112, in sample
+    out = self.sample_once(model, sample, t, t_prev, cond, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/app/trellis/pipelines/samplers/flow_euler.py", line 73, in sample_once
+    pred_x_0, pred_eps, pred_v = self._get_model_prediction(model, x_t, t, cond, **kwargs)
+  File "/app/trellis/pipelines/samplers/flow_euler.py", line 43, in _get_model_prediction
+    pred_v = self._inference_model(model, x_t, t, cond, **kwargs)
+  File "/app/trellis/pipelines/samplers/guidance_interval_mixin.py", line 11, in _inference_model
+    pred = super()._inference_model(model, x_t, t, cond, **kwargs)
+  File "/app/trellis/pipelines/samplers/flow_euler.py", line 40, in _inference_model
+    return model(x_t, t, cond, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/app/trellis/models/sparse_structure_flow.py", line 183, in forward
+    h = self.input_layer(h)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/linear.py", line 117, in forward
+    return F.linear(input, self.weight, self.bias)
+RuntimeError: mat1 and mat2 must have the same dtype, but got Half and Float
++ echo '3d ok'
+3d ok
++ cd /tmp/fen/out
++ python3 -m venv /tmp/fen/venv-voice
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.10-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /tmp/fen/venv-voice/bin/python3
+
++ echo 'voice failed'
+voice failed
++ ls -la /tmp/fen/out
++ echo done
++ sleep 7200
 
