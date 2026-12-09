@@ -26,10 +26,13 @@ if ! python3 -c "import trellis" 2>/dev/null; then
 fi
 export SPCONV_ALGO=native ATTN_BACKEND=${ATTN_BACKEND:-xformers}
 
-if python3 $W/in/gen.py; then echo "3d ok"; else echo "3d failed"; echo failed-3d > $W/out/status3d.txt; fi
+MODE=$(python3 -c "import urllib.request as u;print(u.urlopen('$BR/mode').read().decode().strip())" 2>/dev/null)
+echo "mode: $MODE"
+if [ "$MODE" = voice ]; then echo "3d skipped"; elif python3 $W/in/gen.py; then echo "3d ok"; else echo "3d failed"; echo failed-3d > $W/out/status3d.txt; fi
 
 # voice samples in their own environment, so they cannot break the 3D one
 cd $W/out
+export TORCHDYNAMO_DISABLE=1  # no C compiler in the image, so no torch.compile
 # no ensurepip in this image: make the venv with uv
 python3 -m pip install -q --user uv && U=$HOME/.local/bin/uv && $U venv -q $W/venv-voice && \
   $U pip install -q --python $W/venv-voice/bin/python voxcpm soundfile && $W/venv-voice/bin/python $W/in/voice.py || echo "voice failed"
