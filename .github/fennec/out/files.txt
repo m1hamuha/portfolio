@@ -1,10 +1,18 @@
-total 12064
-drwxr-xr-x 2 appuser appuser     166 Dec  9 16:39 .
-drwxr-xr-x 7 appuser appuser      91 Dec  9 16:36 ..
--rw-r--r-- 1 appuser appuser       0 Dec  9 16:39 files.txt
--rw-r--r-- 1 appuser appuser 5429868 Dec  9 16:35 front.glb
--rw-r--r-- 1 appuser appuser  220036 Dec  9 16:34 front.mp4
--rw-r--r-- 1 appuser appuser 5431496 Dec  9 16:36 front_left.glb
--rw-r--r-- 1 appuser appuser  209347 Dec  9 16:35 front_left.mp4
--rw-r--r-- 1 appuser appuser  655086 Dec  9 16:39 log.txt
--rw-r--r-- 1 appuser appuser       8 Dec  9 16:31 status.txt
+total 6200
+drwxr-xr-x 2 appuser appuser   4096 Dec  9 16:44 .
+drwxr-xr-x 7 appuser appuser     91 Dec  9 16:42 ..
+-rw-r--r-- 1 appuser appuser      0 Dec  9 16:44 files.txt
+-rw-r--r-- 1 appuser appuser  25485 Dec  9 16:44 log.txt
+-rw-r--r-- 1 appuser appuser      8 Dec  9 16:42 status.txt
+-rw-r--r-- 1 appuser appuser 506924 Dec  9 16:44 voice-a-de.wav
+-rw-r--r-- 1 appuser appuser 430124 Dec  9 16:44 voice-a-en.wav
+-rw-r--r-- 1 appuser appuser 476204 Dec  9 16:44 voice-a-ru.wav
+-rw-r--r-- 1 appuser appuser 460844 Dec  9 16:44 voice-a-uk.wav
+-rw-r--r-- 1 appuser appuser 768044 Dec  9 16:44 voice-b-de.wav
+-rw-r--r-- 1 appuser appuser 414764 Dec  9 16:44 voice-b-en.wav
+-rw-r--r-- 1 appuser appuser 645164 Dec  9 16:44 voice-b-ru.wav
+-rw-r--r-- 1 appuser appuser 629804 Dec  9 16:44 voice-b-uk.wav
+-rw-r--r-- 1 appuser appuser 414764 Dec  9 16:44 voice-c-de.wav
+-rw-r--r-- 1 appuser appuser 476204 Dec  9 16:44 voice-c-en.wav
+-rw-r--r-- 1 appuser appuser 460844 Dec  9 16:44 voice-c-ru.wav
+-rw-r--r-- 1 appuser appuser 599084 Dec  9 16:44 voice-c-uk.wav
