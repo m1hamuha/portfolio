@@ -169,7 +169,7 @@ def watch(pod):
                 status = "silent"
                 break
         if started:
-            for name in ["multi.glb", "multi.mp4", "front.glb", "front.mp4", "files.txt"] + [
+            for name in ["front.mp4", "front_left.mp4", "front.glb", "front_left.glb", "files.txt"] + [
                     "voice-%s-%s.wav" % (s_, l) for s_ in "abc" for l in ("ru", "de", "en", "uk")]:
                 data = fetch(pod, "/tmp/fen/out/" + name)
                 if data:

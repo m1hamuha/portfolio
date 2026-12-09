@@ -30,7 +30,9 @@ if python3 $W/in/gen.py; then echo "3d ok"; else echo "3d failed"; echo failed-3
 
 # voice samples in their own environment, so they cannot break the 3D one
 cd $W/out
-python3 -m venv $W/venv-voice && $W/venv-voice/bin/pip install -q voxcpm soundfile && $W/venv-voice/bin/python $W/in/voice.py || echo "voice failed"
+# no ensurepip in this image: make the venv with uv
+python3 -m pip install -q --user uv && U=$HOME/.local/bin/uv && $U venv -q $W/venv-voice && \
+  $U pip install -q --python $W/venv-voice/bin/python voxcpm soundfile && $W/venv-voice/bin/python $W/in/voice.py || echo "voice failed"
 
 ls -la $W/out > $W/out/files.txt
 echo done > $W/out/status.txt
