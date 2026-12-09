@@ -6,7 +6,8 @@ KEY = os.environ.get("RUNPOD_API_KEY", "").strip()
 API = "https://api.runpod.io/v2"
 OUT = os.path.join(os.path.dirname(__file__), "out")
 IMAGE = os.environ.get("POD_IMAGE", "cassidybridges/trellis-box:latest")
-GPUS = ["NVIDIA GeForce RTX 4090", "NVIDIA RTX A6000", "NVIDIA L40S", "NVIDIA RTX A5000", "NVIDIA A40"]
+GPUS = ["NVIDIA GeForce RTX 4090", "NVIDIA RTX A6000", "NVIDIA L40S", "NVIDIA RTX A5000", "NVIDIA A40",
+        "NVIDIA GeForce RTX 3090", "NVIDIA L4", "NVIDIA RTX 6000 Ada Generation", "NVIDIA A100 80GB PCIe"]
 POD_SH = "https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/pod.sh"
 LIMIT_MIN = int(os.environ.get("LIMIT_MIN", "80"))
 # start without needing curl in the image: python fetches pod.sh; the container keeps running if anything fails
@@ -98,6 +99,20 @@ def main():
         open(os.path.join(OUT, "status.txt"), "w").write("no key\n")
         return 0
     pod = None
+    for attempt in range(8):  # no GPU free right now: try again for about 15 minutes (nothing is paid while waiting)
+        if attempt:
+            time.sleep(120)
+        pod = make_pod()
+        if pod:
+            break
+    if not pod:
+        print("no GPU available")
+        return 1
+    return watch(pod)
+
+
+def make_pod():
+    pod = None
     for cloud in ("SECURE", "COMMUNITY"):
         for gpu in GPUS:
             code, res = call("POST", "/pods", {
@@ -111,9 +126,10 @@ def main():
                 break
         if pod:
             break
-    if not pod:
-        print("no GPU available")
-        return 1
+    return pod
+
+
+def watch(pod):
     open(os.path.join(OUT, "pod.txt"), "w").write(pod)
     base = "https://%s-8000.proxy.runpod.net" % pod
     seen, start, status, heard, started = 0, time.time(), "", time.time(), False
