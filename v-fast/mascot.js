@@ -12,7 +12,7 @@
   var fab = D.getElementById("botFab");
   if (!fab || W.__masc) return;
   W.__masc = true;
-  var V3D = "dd4e41b8"; /* cache key of mascot3d.min.js */
+  var V3D = "02afee65"; /* cache key of mascot3d.min.js */
 
   var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reduced() { return !!(mq && mq.matches); }
@@ -240,8 +240,10 @@
     import("./mascot3d.min.js?v=" + V3D).then(function (m) {
       var api = m.mount(fab, { reduced: reduced() });
       if (!api) return;
+      return api.ready.then(function () {
       fab.classList.add("has-gl");
       if (!reduced()) { x = Math.min(220, innerWidth * 0.3); y = -60; kick(); fab.classList.add("is-tp"); setTimeout(function () { fab.classList.remove("is-tp"); }, 700); }
+      });
     }).catch(function () {});
   }
   if (D.readyState === "complete") setTimeout(load3d, 300); else W.addEventListener("load", function () { setTimeout(load3d, 300); });
