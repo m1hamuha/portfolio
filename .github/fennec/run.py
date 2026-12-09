@@ -9,6 +9,10 @@ IMAGE = os.environ.get("POD_IMAGE", "cassidybridges/trellis-box:latest")
 GPUS = ["NVIDIA GeForce RTX 4090", "NVIDIA RTX A6000", "NVIDIA L40S", "NVIDIA RTX A5000", "NVIDIA A40"]
 POD_SH = "https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/pod.sh"
 LIMIT_MIN = int(os.environ.get("LIMIT_MIN", "80"))
+# start without needing curl in the image: python fetches pod.sh; the container keeps running if anything fails
+BOOT = ("python3 -c \"import urllib.request as u;open('/pod.sh','wb').write(u.urlopen('%s').read())\" "
+        "|| curl -fsSL %s -o /pod.sh; bash /pod.sh; echo pod.sh ended; sleep 3600") % (POD_SH, POD_SH)
+QUIET_MIN = int(os.environ.get("QUIET_MIN", "20"))  # give up (and stop paying) if the pod says nothing this long
 
 
 def call(method, path, body=None):
@@ -31,6 +35,32 @@ def get(url, binary=False):
         return None
 
 
+def pod_logs(pod, since):
+    """Container and system log lines from the RunPod API (SSE), read for a few seconds."""
+    url = API + "/pods/%s/logs?%s" % (pod, ("since=" + since) if since else "tail=200")
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + KEY, "Accept": "text/event-stream"})
+    lines, last = [], since
+    try:
+        with urllib.request.urlopen(req, timeout=8) as r:
+            t0 = time.time()
+            while time.time() - t0 < 6:
+                raw = r.readline()
+                if not raw:
+                    break
+                raw = raw.decode(errors="replace").strip()
+                if raw.startswith("data:"):
+                    try:
+                        d = json.loads(raw[5:])
+                        lines.append("[%s %s] %s" % (d.get("source", ""), d.get("ts", ""), d.get("line", "")))
+                        last = d.get("ts") or last
+                    except ValueError:
+                        pass
+    except Exception as e:
+        if not lines:
+            lines.append("(logs api: %s)" % str(e)[:120])
+    return lines, last
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     if not KEY:
@@ -43,7 +73,7 @@ def main():
             code, res = call("POST", "/pods", {
                 "name": "fennec-3d", "image": IMAGE, "gpu": {"id": gpu, "count": 1}, "cloud": cloud,
                 "disk": 80, "ports": ["8000/http"],
-                "entrypoint": ["bash", "-c"], "cmd": ["curl -fsSL " + POD_SH + " | bash"],
+                "entrypoint": ["bash", "-c"], "cmd": [BOOT],
             })
             print("create", cloud, gpu, code, (res.get("error") or res.get("id") or "")[:200], flush=True)
             if code in (200, 201) and res.get("id"):
@@ -56,7 +86,7 @@ def main():
         return 1
     open(os.path.join(OUT, "pod.txt"), "w").write(pod)
     base = "https://%s-8000.proxy.runpod.net" % pod
-    seen, start, status = 0, time.time(), ""
+    seen, start, status, since, heard = 0, time.time(), "", None, time.time()
     try:
         while time.time() - start < LIMIT_MIN * 60:
             time.sleep(30)
@@ -67,9 +97,23 @@ def main():
             status = (get(base + "/status.txt") or "").strip()
             if status == "done":
                 break
-            if not log and time.time() - start > 25 * 60:
+            if not log:
                 code, res = call("GET", "/pods/" + pod)
-                print("pod state", code, str(res)[:300])
+                st = {k: res.get(k) for k in ("status", "lastStatusChange", "uptimeSeconds", "costPerHr") if isinstance(res, dict)}
+                lines, since = pod_logs(pod, since)
+                new = [l for l in lines if not l.startswith("(logs api")]
+                if new:
+                    heard = time.time()
+                    open(os.path.join(OUT, "podlog.txt"), "a").write("\n".join(new) + "\n")
+                print("%3d min" % ((time.time() - start) / 60), code, st, flush=True)
+                for l in lines[-40:]:
+                    print("   ", l[:300], flush=True)
+                if time.time() - heard > QUIET_MIN * 60:
+                    print("the pod said nothing for %d min: stopping it to save money" % QUIET_MIN)
+                    status = "silent"
+                    break
+            else:
+                heard = time.time()
         for name in ["multi.glb", "multi.mp4", "front.glb", "front.mp4", "files.txt"] + [
                 "voice-%s-%s.wav" % (s, l) for s in "abc" for l in ("ru", "de", "en", "uk")]:
             data = get(base + "/" + name, binary=True)
