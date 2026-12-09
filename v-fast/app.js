@@ -389,6 +389,19 @@
     var cv = order && orderNiche ? content(orderNiche, order) : null, waFirst = !!(cv && cv.v && /chat|reminder/.test(cv.v.type));
     $$("#contact .msgs .btn").forEach(function (a) { var wa = a.hasAttribute("data-wa"); a.classList.toggle("btn--ink", wa === waFirst); a.classList.toggle("btn--wa", wa !== waFirst); });
     fitTa(ta);
+    paintPay();
+  }
+  /* PayPal: half up front for the chosen service (prices are "from", so it is paid once the details are agreed);
+     with nothing chosen, or a package without a fixed price, the visitor types the amount agreed in the chat */
+  var PP = "https://paypal.me/automationKostin";
+  function paintPay() {
+    var go = $("#payGo"), tx = $("#payT"); if (!go || !tx) return;
+    var o = order && ORD[order], eur = o && o[1] && o[2] && order !== "content" && order !== "photo" ? +String(o[2]).replace(/[^\d.]/g, "") : 0;
+    if (eur) {
+      var half = Math.round(eur * 50) / 100;
+      go.href = PP + "/" + half.toFixed(2) + "EUR";
+      tx.textContent = t("pay.half").replace("{a}", "€" + (half % 1 ? half.toFixed(2).replace(".", lang === "en" ? "." : ",") : half)).replace("{p}", o[2]);
+    } else { go.href = PP; tx.textContent = t("pay.any"); }
   }
   $('#form [name="message"]').addEventListener("input", function () { fitTa(this); });
   var orderAt = null; /* the page the order was made on: coming back to it keeps the choice */
