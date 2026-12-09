@@ -61,6 +61,36 @@ def pod_logs(pod, since):
     return lines, last
 
 
+BOOT_EXEC = ("setsid nohup bash -c \"python3 -c \\\"import urllib.request as u;open('/pod.sh','wb').write(u.urlopen('%s').read())\\\" "
+             "|| curl -fsSL %s -o /pod.sh; bash /pod.sh\" >/boot.log 2>&1 &") % (POD_SH, POD_SH)
+
+
+def sh(pod, cmd, timeout=20):
+    code, res = call("POST", "/pods/%s/exec" % pod, {"command": ["bash", "-c", cmd], "timeoutSeconds": timeout})
+    return code, res if isinstance(res, dict) else {}
+
+
+def fetch(pod, path, chunk=600000):
+    """Copy a file out of the pod through exec, in base64 pieces (stdout is capped at 1 MiB)."""
+    import base64
+    code, res = sh(pod, "stat -c %%s %s 2>/dev/null" % path)
+    try:
+        size = int(res.get("stdout", "").strip())
+    except ValueError:
+        return None
+    data = b""
+    for off in range(0, size, chunk):
+        for _ in range(3):
+            code, res = sh(pod, "dd if=%s bs=%d skip=%d count=1 iflag=skip_bytes 2>/dev/null | base64 -w0" % (path, chunk, off), 25)
+            if code == 200 and not res.get("timedOut"):
+                data += base64.b64decode(res.get("stdout", ""))
+                break
+        else:
+            print("could not copy", path)
+            return None
+    return data
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     if not KEY:
@@ -73,7 +103,7 @@ def main():
             code, res = call("POST", "/pods", {
                 "name": "fennec-3d", "image": IMAGE, "gpu": {"id": gpu, "count": 1}, "cloud": cloud,
                 "disk": 80, "ports": ["8000/http"],
-                "entrypoint": ["bash", "-c"], "cmd": [BOOT],
+                "entrypoint": ["bash", "-c"], "cmd": ["sleep 14400"],
             })
             print("create", cloud, gpu, code, (res.get("error") or res.get("id") or "")[:200], flush=True)
             if code in (200, 201) and res.get("id"):
@@ -86,40 +116,44 @@ def main():
         return 1
     open(os.path.join(OUT, "pod.txt"), "w").write(pod)
     base = "https://%s-8000.proxy.runpod.net" % pod
-    seen, start, status, since, heard = 0, time.time(), "", None, time.time()
+    seen, start, status, heard, started = 0, time.time(), "", time.time(), False
     try:
         while time.time() - start < LIMIT_MIN * 60:
             time.sleep(30)
-            log = get(base + "/log.txt")
-            if log:
-                sys.stdout.write(log[seen:]); sys.stdout.flush(); seen = len(log)
-                open(os.path.join(OUT, "log.txt"), "w").write(log)
-            status = (get(base + "/status.txt") or "").strip()
-            if status == "done":
-                break
-            if not log:
-                code, res = call("GET", "/pods/" + pod)
-                st = {k: res.get(k) for k in ("status", "lastStatusChange", "uptimeSeconds", "costPerHr") if isinstance(res, dict)}
-                lines, since = pod_logs(pod, since)
-                new = [l for l in lines if not l.startswith("(logs api")]
-                if new:
-                    heard = time.time()
-                    open(os.path.join(OUT, "podlog.txt"), "a").write("\n".join(new) + "\n")
-                print("%3d min" % ((time.time() - start) / 60), code, st, flush=True)
-                for l in lines[-40:]:
-                    print("   ", l[:300], flush=True)
-                if time.time() - heard > QUIET_MIN * 60:
-                    print("the pod said nothing for %d min: stopping it to save money" % QUIET_MIN)
-                    status = "silent"
-                    break
+            mins = (time.time() - start) / 60
+            if not started:
+                # the container idles (sleep); pod.sh is started through the exec API, so no entrypoint or proxy can block it
+                code, res = sh(pod, BOOT_EXEC)
+                print("%3d min start pod.sh:" % mins, code, str(res)[:300], flush=True)
+                if code == 200:
+                    started, heard = True, time.time()
+                elif code == 403:
+                    print("the key may not run commands in the pod (needs Terminal / pods:write)")
             else:
-                heard = time.time()
-        for name in ["multi.glb", "multi.mp4", "front.glb", "front.mp4", "files.txt"] + [
-                "voice-%s-%s.wav" % (s, l) for s in "abc" for l in ("ru", "de", "en", "uk")]:
-            data = get(base + "/" + name, binary=True)
-            if data:
-                open(os.path.join(OUT, name), "wb").write(data)
-                print("got", name, len(data))
+                code, res = sh(pod, "tail -c 3000 /boot.log 2>/dev/null; tail -c 200000 /out/log.txt 2>/dev/null; echo; echo STATUS=$(cat /out/status.txt 2>/dev/null)")
+                out = res.get("stdout", "") if code == 200 else ""
+                if code == 200:
+                    heard = time.time()
+                    log, _, st = out.rpartition("STATUS=")
+                    status = st.strip()
+                    if len(log) > seen:
+                        sys.stdout.write(log[seen:]); sys.stdout.flush(); seen = len(log)
+                    open(os.path.join(OUT, "log.txt"), "w").write(log)
+                    if status == "done":
+                        break
+                else:
+                    print("%3d min exec" % mins, code, str(res)[:200], flush=True)
+            if time.time() - heard > QUIET_MIN * 60:
+                print("the pod did not answer for %d min: stopping it to save money" % QUIET_MIN)
+                status = "silent"
+                break
+        if started:
+            for name in ["multi.glb", "multi.mp4", "front.glb", "front.mp4", "files.txt"] + [
+                    "voice-%s-%s.wav" % (s_, l) for s_ in "abc" for l in ("ru", "de", "en", "uk")]:
+                data = fetch(pod, "/out/" + name)
+                if data:
+                    open(os.path.join(OUT, name), "wb").write(data)
+                    print("got", name, len(data), flush=True)
     finally:
         code, res = call("DELETE", "/pods/" + pod)
         print("pod deleted", code, flush=True)
