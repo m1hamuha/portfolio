@@ -1,3 +1,5 @@
+import os
+W = os.environ.get("W", "/tmp/fen")
 """A few cute voice samples for the character (VoxCPM2 voice design: the voice is described in brackets)."""
 import traceback
 import soundfile as sf
@@ -20,7 +22,7 @@ for s, style in STYLES.items():
         try:
             wav = model.generate(text=f"{style}{text}")
             sr = getattr(getattr(model, "tts_model", None), "sample_rate", 48000)
-            sf.write(f"/out/voice-{s}-{lang}.wav", wav, sr)
+            sf.write(f"{W}/out/voice-{s}-{lang}.wav", wav, sr)
             print("voice", s, lang, flush=True)
         except Exception:
             traceback.print_exc()

@@ -11,8 +11,8 @@ GPUS = ["NVIDIA GeForce RTX 4090", "NVIDIA RTX A6000", "NVIDIA L40S", "NVIDIA RT
 POD_SH = "https://raw.githubusercontent.com/m1hamuha/portfolio/claude/fennec-3d/.github/fennec/pod.sh"
 LIMIT_MIN = int(os.environ.get("LIMIT_MIN", "80"))
 # start without needing curl in the image: python fetches pod.sh; the container keeps running if anything fails
-BOOT = ("python3 -c \"import urllib.request as u;open('/pod.sh','wb').write(u.urlopen('%s').read())\" "
-        "|| curl -fsSL %s -o /pod.sh; bash /pod.sh; echo pod.sh ended; sleep 3600") % (POD_SH, POD_SH)
+BOOT = ("python3 -c \"import urllib.request as u;open('/tmp/pod.sh','wb').write(u.urlopen('%s').read())\" "
+        "|| curl -fsSL %s -o /tmp/pod.sh; bash /tmp/pod.sh; echo pod.sh ended; sleep 3600") % (POD_SH, POD_SH)
 QUIET_MIN = int(os.environ.get("QUIET_MIN", "20"))  # give up (and stop paying) if the pod says nothing this long
 
 
@@ -62,8 +62,8 @@ def pod_logs(pod, since):
     return lines, last
 
 
-BOOT_EXEC = ("setsid nohup bash -c \"python3 -c \\\"import urllib.request as u;open('/pod.sh','wb').write(u.urlopen('%s').read())\\\" "
-             "|| curl -fsSL %s -o /pod.sh; bash /pod.sh\" >/boot.log 2>&1 &") % (POD_SH, POD_SH)
+BOOT_EXEC = ("setsid nohup bash -c \"python3 -c \\\"import urllib.request as u;open('/tmp/pod.sh','wb').write(u.urlopen('%s').read())\\\" "
+             "|| curl -fsSL %s -o /tmp/pod.sh; bash /tmp/pod.sh\" >/tmp/boot.log 2>&1 &") % (POD_SH, POD_SH)
 
 
 def sh(pod, cmd, timeout=20):
@@ -143,10 +143,11 @@ def watch(pod):
                 print("%3d min start pod.sh:" % mins, code, str(res)[:300], flush=True)
                 if code == 200:
                     started, heard = True, time.time()
+                    heard_start = time.time()
                 elif code == 403:
                     print("the key may not run commands in the pod (needs Terminal / pods:write)")
             else:
-                code, res = sh(pod, "tail -c 3000 /boot.log 2>/dev/null; tail -c 200000 /out/log.txt 2>/dev/null; echo; echo STATUS=$(cat /out/status.txt 2>/dev/null)")
+                code, res = sh(pod, "tail -c 3000 /tmp/boot.log 2>/dev/null; tail -c 200000 /tmp/fen/out/log.txt 2>/dev/null; echo; echo STATUS=$(cat /tmp/fen/out/status.txt 2>/dev/null)")
                 out = res.get("stdout", "") if code == 200 else ""
                 if code == 200:
                     heard = time.time()
@@ -157,6 +158,10 @@ def watch(pod):
                     open(os.path.join(OUT, "log.txt"), "w").write(log)
                     if status == "done":
                         break
+                    if not status and time.time() - heard_start > 8 * 60:
+                        print("pod.sh did not start (no status after 8 min): stopping")
+                        status = "boot failed"
+                        break
                 else:
                     print("%3d min exec" % mins, code, str(res)[:200], flush=True)
             if time.time() - heard > QUIET_MIN * 60:
@@ -166,7 +171,7 @@ def watch(pod):
         if started:
             for name in ["multi.glb", "multi.mp4", "front.glb", "front.mp4", "files.txt"] + [
                     "voice-%s-%s.wav" % (s_, l) for s_ in "abc" for l in ("ru", "de", "en", "uk")]:
-                data = fetch(pod, "/out/" + name)
+                data = fetch(pod, "/tmp/fen/out/" + name)
                 if data:
                     open(os.path.join(OUT, name), "wb").write(data)
                     print("got", name, len(data), flush=True)

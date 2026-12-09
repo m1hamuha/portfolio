@@ -1,3 +1,5 @@
+import os
+W = os.environ.get("W", "/tmp/fen")
 """TRELLIS image-to-3D from misha's sheet: one model from the front view, one from all views together."""
 import os, traceback
 os.environ.setdefault("SPCONV_ALGO", "native")
@@ -10,15 +12,15 @@ pipe = TrellisImageTo3DPipeline.from_pretrained("microsoft/TRELLIS-image-large")
 pipe.cuda()
 
 names = ["front", "front_right", "right", "back", "left", "front_left"]
-views = [Image.open(f"/in/{n}.png").convert("RGB") for n in names]
+views = [Image.open(f"{W}/in/{n}.png").convert("RGB") for n in names]
 
 
 def save(out, tag):
     g, m = out["gaussian"][0], out["mesh"][0]
     video = render_utils.render_video(g, num_frames=90)["color"]
-    imageio.mimsave(f"/out/{tag}.mp4", video, fps=30)
+    imageio.mimsave(f"{W}/out/{tag}.mp4", video, fps=30)
     glb = postprocessing_utils.to_glb(g, m, simplify=0.95, texture_size=2048)
-    glb.export(f"/out/{tag}.glb")
+    glb.export(f"{W}/out/{tag}.glb")
     print("saved", tag, flush=True)
 
 
