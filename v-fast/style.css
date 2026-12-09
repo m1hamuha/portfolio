@@ -2418,3 +2418,10 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 @keyframes wnRoll { to { transform: translateX(-50%); } }
 @media (max-width: 760px) { .wn__c { width: 14rem; padding: 0.85rem 0.9rem 1rem; } .wn__h { font-size: 0.98rem; } .wn__track { animation-duration: 36s; } }
 @media (prefers-reduced-motion: reduce) { .wn__track { animation: none; } .wn__rib { overflow-x: auto; } }
+
+/* contact: PayPal, half up front (app.js paintPay) */
+.pay { display: grid; gap: 0.5rem; margin-top: 1rem; padding: 0.9rem 1rem; border-radius: var(--r-md); border: 1px solid var(--line); background: rgba(14, 14, 14, 0.9); text-align: left; }
+.pay__t { color: var(--ink); font-weight: 600; line-height: 1.35; }
+.pay__btn { justify-self: start; background: #ffc439; color: #111; border-color: #ffc439; }
+.pay__btn:hover { background: #ffd366; }
+.pay__n { color: var(--muted); line-height: 1.35; }
