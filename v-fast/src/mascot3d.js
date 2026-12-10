@@ -7,7 +7,7 @@
    part turns around its own joint. Eyelids, happy eyes, cheeks and the mouth are small shapes on the face.
    State comes from the #botFab button that mascot.js drives:
    - inline --flap (seconds per wing beat; short while flying), --tilt is applied by CSS on the canvas
-   - .is-listen: ears up, head tilts, the horns glow lime
+   - .is-listen: ears up, head tilts, the horns glow warm gold
    - .is-talk: the mouth moves, the head bobs, the hands gesture
    - .is-point + data-point="l"|"r": the arm on that side points
    - data-prop="<service id>": holds up a small thing for that service (chat bubble, envelope, star...)
@@ -32,7 +32,7 @@ const J = {
   handL: [-0.3, -0.245, 0.073], handR: [0.3, -0.245, 0.073],
   mouth: [0, 0.022], eyes: [[-0.068, 0.118], [0.068, 0.118]], cheeks: [[-0.1, 0.06], [0.1, 0.06]]
 };
-const REST = 0.32;
+const REST = 0.14; /* close to the sheet's pose: the mesh is one piece, big arm turns tear it */
 let disc = null;
 function softDisc() { /* white centre fading to the edge, for lids and cheeks */
   if (disc) return disc;
@@ -49,7 +49,7 @@ function env(k, a, r) { return Math.min(ss(0, a, k), ss(1, 1 - r, k)); } /* rise
 async function loadMesh() {
   const [buf, tex] = await Promise.all([
     fetch(new URL("./assets/fennec.bin", HERE)).then((r) => { if (!r.ok) throw new Error("bin"); return r.arrayBuffer(); }),
-    new TextureLoader().loadAsync(new URL("./assets/fennec.webp", HERE).href)
+    new TextureLoader().loadAsync(new URL("./assets/fennec.webp?v=410ceefe", HERE).href)
   ]);
   const dv = new DataView(buf);
   const nv = dv.getUint32(4, true), ni = dv.getUint32(8, true);
@@ -99,11 +99,11 @@ function weights(pos, uv, nv, img) {
 
 /* one-off gestures: length in seconds; pose(k, t, P) writes into the pose P (k runs 0..1) */
 const GESTURES = {
-  hello: { d: 2.0, pose(k, t, P) { const a = env(k, 0.15, 0.2); P.armR.z += a * 1.75; P.armR.x -= a * 0.35; P.armR.z += a * Math.sin(t * 13) * 0.3; P.head.z += a * 0.14; P.happy += a; P.blush += a; P.earR += a * 0.25; } },
-  joy: { d: 1.5, pose(k, t, P) { const a = env(k, 0.1, 0.25); P.spin += ease(Math.min(1, k * 1.15)) * Math.PI * 2; P.hop += bell(k * 1.15) * 0.16; P.armL.z -= a * 0.9; P.armR.z += a * 0.9; P.happy += a; P.blush += a; P.wingFast += a; P.mouth = Math.max(P.mouth, a * 0.6); } },
+  hello: { d: 2.0, pose(k, t, P) { const a = env(k, 0.15, 0.2); P.armR.z += a * (0.32 + Math.sin(t * 13) * 0.12); P.head.z += a * 0.14; P.happy += a; P.blush += a; P.earR += a * 0.25; } },
+  joy: { d: 1.5, pose(k, t, P) { const a = env(k, 0.1, 0.25); P.spin += ease(Math.min(1, k * 1.15)) * Math.PI * 2; P.hop += bell(k * 1.15) * 0.16; P.armL.z -= a * 0.3; P.armR.z += a * 0.3; P.happy += a; P.blush += a; P.wingFast += a; P.mouth = Math.max(P.mouth, a * 0.6); } },
   nod: { d: 0.8, pose(k, t, P) { P.head.x += Math.sin(k * Math.PI * 3) * 0.16 * (1 - k); } },
-  shrug: { d: 1.4, pose(k, t, P) { const a = env(k, 0.2, 0.3); P.armL.z -= a * 0.75; P.armR.z += a * 0.75; P.armL.x -= a * 0.3; P.armR.x -= a * 0.3; P.head.z += a * 0.2; P.ears -= a * 0.35; P.bodyY += a * 0.02; } },
-  stretch: { d: 2.2, pose(k, t, P) { const a = env(k, 0.3, 0.3); P.wingOpen += a * 0.7; P.armL.z -= a * 1.2; P.armR.z += a * 1.2; P.head.x -= a * 0.18; P.lids = Math.max(P.lids, a * 0.85); P.mouth = Math.max(P.mouth, a * bell(k) * 0.9); } },
+  shrug: { d: 1.4, pose(k, t, P) { const a = env(k, 0.2, 0.3); P.armL.z -= a * 0.3; P.armR.z += a * 0.3; P.head.z += a * 0.2; P.ears -= a * 0.35; P.bodyY += a * 0.02; } },
+  stretch: { d: 2.2, pose(k, t, P) { const a = env(k, 0.3, 0.3); P.wingOpen += a * 0.7; P.armL.z -= a * 0.35; P.armR.z += a * 0.35; P.head.x -= a * 0.18; P.lids = Math.max(P.lids, a * 0.85); P.mouth = Math.max(P.mouth, a * bell(k) * 0.9); } },
   around: { d: 2.6, pose(k, t, P) { P.look.y += Math.sin(k * Math.PI * 2) * 0.55 * env(k, 0.1, 0.1); P.look.x -= bell(k) * 0.08; } },
   twitch: { d: 0.5, pose(k, t, P) { P.earL += Math.sin(k * Math.PI * 4) * 0.25 * (1 - k); } },
   sparkle: { d: 1.0, pose(k, t, P) { P.happy += bell(k); P.blush += bell(k); } }
@@ -145,10 +145,10 @@ export function mount(host, opts) {
 
   /* face: mouth, eyelids, happy eyes, cheeks (they turn with the head) */
   const face = new Group(); face.matrixAutoUpdate = false;
-  const mouthMat = new MeshBasicMaterial({ color: 0x3a1f1c, transparent: true, opacity: 0 });
-  const mouth = new Mesh(new CircleGeometry(0.022, 24), mouthMat); face.add(mouth);
+  const mouthMat = new MeshBasicMaterial({ color: 0x5a2a26, transparent: true, opacity: 0, alphaMap: softDisc(), depthWrite: false });
+  const mouth = new Mesh(new CircleGeometry(0.019, 24), mouthMat); face.add(mouth);
   const lidMat = new MeshBasicMaterial({ color: 0xc9b49a, transparent: true, alphaMap: softDisc(), depthWrite: false });
-  const lids = J.eyes.map(([x, y]) => { const l = new Mesh(new CircleGeometry(0.032, 24), lidMat); l.position.set(x, y, 0); l.visible = false; face.add(l); return l; });
+  const lids = J.eyes.map(([x, y]) => { const l = new Mesh(new CircleGeometry(0.04, 24), lidMat); l.position.set(x, y, 0); l.visible = false; face.add(l); return l; });
   const arcMat = new MeshBasicMaterial({ color: 0x2b1a14 });
   const arcs = J.eyes.map(([x, y]) => { const a = new Mesh(new RingGeometry(0.016, 0.0225, 16, 1, 0.2, Math.PI - 0.4), arcMat); a.position.set(x, y - 0.01, 0); a.visible = false; face.add(a); return a; });
   const blushMat = new MeshBasicMaterial({ color: 0xff8a9a, transparent: true, opacity: 0, depthWrite: false, alphaMap: softDisc() });
@@ -187,11 +187,9 @@ export function mount(host, opts) {
         .replace("#include <common>", `#include <common>
           uniform float uGlow, uDebug; uniform float uLift[2]; varying vec4 vW;`)
         .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
-          /* a raised arm stretches the skin between paw and vest: cut that strip out instead of showing it smeared */
-          float al = max(-vW.z, 0.0), ar = max(vW.z, 0.0);
-          if ((al > 0.12 && al < 0.88 && uLift[0] > 0.35) || (ar > 0.12 && ar < 0.88 && uLift[1] > 0.35)) discard;`)
+`)
         .replace("#include <dithering_fragment>", `#include <dithering_fragment>
-          gl_FragColor.rgb += vec3(0.55, 0.75, 0.0) * uGlow * vW.w;
+          gl_FragColor.rgb += vec3(0.35, 0.27, 0.08) * uGlow * vW.w;
           if (uDebug > 0.5) gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(vW.x, abs(vW.y), abs(vW.z)) + vec3(vW.w), 0.7);`);
     };
     const mesh = new Mesh(geo, mat);
@@ -290,17 +288,17 @@ export function mount(host, opts) {
     if (talk > 0.05 && !reduce) {
       P.head.x += Math.sin(t * 6.5) * 0.035 * talk;
       if (t > gestT) { gestT = t + 0.9 + Math.random() * 0.9; gestSide = -gestSide; }
-      const g = bell(1 - (gestT - t) / 1.2) * 0.4 * talk;
-      if (gestSide > 0) { P.armR.z += g; P.armR.x -= g * 0.6; } else { P.armL.z -= g; P.armL.x -= g * 0.6; }
+      const g = bell(1 - (gestT - t) / 1.2) * 0.25 * talk;
+      if (gestSide > 0) P.armR.z += g; else P.armL.z -= g;
     }
     /* thinking: head tilted and up, a paw to the chin, eyes half closed */
     if (think > 0.02) {
       P.head.z += 0.2 * think; P.head.x -= 0.12 * think; P.look.y += 0.25 * think;
-      P.armR.z += (REST + 0.55) * think; P.armR.x -= 0.75 * think; P.lids = Math.max(P.lids, 0.3 * think);
+      P.armR.z += 0.2 * think; P.lids = Math.max(P.lids, 0.3 * think);
     }
     /* pointing: the arm on that side goes out, the head turns there */
     ptL += ((pt === "l" ? 1 : 0) - ptL) * 0.15; ptR += ((pt === "r" ? 1 : 0) - ptR) * 0.15;
-    P.armL.z -= (REST + 0.75) * ptL; P.armL.x -= 0.35 * ptL; P.armR.z += (REST + 0.75) * ptR; P.armR.x -= 0.35 * ptR;
+    P.armL.z -= (REST + 0.4) * ptL; P.armR.z += (REST + 0.4) * ptR;
     P.look.y += (ptR - ptL) * 0.45; P.lean += (ptR - ptL) * 0.06;
     /* holding up a prop: right paw forward, looks at it proudly */
     propK += ((want ? 1 : 0) - propK) * 0.12;
@@ -311,7 +309,7 @@ export function mount(host, opts) {
         if (!reduce) { if (puff) hold.remove(puff); puff = burst(10); hold.add(puff); puffT = t; gesture("sparkle"); }
       } else if (propK < 0.05) { propId = ""; if (held) { hold.remove(held); held = null; } }
     }
-    if (propK > 0.01) { P.armR.z += (REST + 0.5) * propK; P.armR.x -= 0.8 * propK; P.look.y += 0.2 * propK; P.look.x += 0.12 * propK; P.happy += 0.35 * propK; }
+    if (propK > 0.01) { P.armR.z += (REST + 0.2) * propK; P.look.y += 0.2 * propK; P.look.x += 0.12 * propK; P.happy += 0.35 * propK; }
 
     /* one-off gestures on top */
     for (let i = active.length - 1; i >= 0; i--) {
@@ -320,6 +318,9 @@ export function mount(host, opts) {
       G.pose(k, t, P);
     }
 
+    /* the model is one piece of skin: keep the arms near the drawn pose so nothing tears */
+    P.armL.z = Math.min(REST + 0.08, Math.max(-0.42, P.armL.z)); P.armR.z = Math.max(-REST - 0.08, Math.min(0.42, P.armR.z));
+    P.armL.x = Math.max(-0.15, Math.min(0.1, P.armL.x)); P.armR.x = Math.max(-0.15, Math.min(0.1, P.armR.x));
     /* smooth everything that is not already a motion of its own */
     const f = reduce ? 1 : 0.18;
     S.armL.lerp(P.armL, f); S.armR.lerp(P.armR, f);
@@ -352,7 +353,7 @@ export function mount(host, opts) {
 
     /* face */
     if (!reduce && t > blinkAt) { const k = (t - blinkAt) / 0.16; if (k >= 1) blinkAt = t + 2.5 + Math.random() * 3; P.lids = Math.max(P.lids, bell(k)); }
-    const happyEyes = S.happy > 0.5;
+    const happyEyes = false; /* the eyes from misha's sheet already smile; covering them looked like a patch */;
     lids.forEach((l) => { const v = happyEyes ? 1 : P.lids; l.visible = v > 0.02; l.scale.y = Math.max(0.01, v); });
     arcs.forEach((a) => { a.visible = happyEyes; });
     blushMat.opacity = S.blush * 0.55;
@@ -364,7 +365,7 @@ export function mount(host, opts) {
     /* the prop sits in the right paw and pops in with a little overshoot */
     if (held) {
       hv.set(J.handR[0], J.handR[1], J.handR[2]).applyMatrix4(U.uArmR.value);
-      held.position.set(hv.x - 0.02, hv.y + 0.075, hv.z + 0.05);
+      held.position.set(hv.x - 0.01, hv.y + 0.1, hv.z + 0.09);
       const s = propK < 1 ? Math.max(0.001, propK * (1 + Math.sin(propK * Math.PI) * 0.35)) : 1;
       held.scale.setScalar(s * 1.1);
       held.rotation.y = Math.sin(t * 1.6) * 0.45; held.rotation.z = Math.sin(t * 2.1) * 0.08;
