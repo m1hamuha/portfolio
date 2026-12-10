@@ -1712,43 +1712,23 @@ h1, h2, h3, .svc__h, .l3__line, .cc h3, .card h3 { letter-spacing: -0.012em; wor
 @media (min-width: 761px) and (max-width: 1024px) {
   .contact:has(> .form.is-closed) { grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
 }
-
-/* ===== assistant character (stand-in figure; the 3D model replaces .masc__fig later). Motion in mascot.js ===== */
+/* ===== assistant: a living orb of light (owner's choice). The shader is in orb.js; .masc__orb is the CSS orb before it loads or without WebGL. Motion in mascot.js ===== */
 .bot-fab.masc { background: transparent; border: 0; box-shadow: none; overflow: visible; color: var(--accent); }
 .bot-fab.masc > .ico { display: none; }
-.masc__fig { width: 210%; height: 210%; flex: none; overflow: visible; pointer-events: none; rotate: var(--tilt, 0deg); transition: rotate 0.25s ease; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65)); }
-.masc__body { animation: masc-bob 2.6s ease-in-out infinite; }
-.masc__head { fill: #141414; stroke: var(--accent); stroke-width: 2.5; }
-.masc__eyes ellipse { fill: var(--accent); transform-box: fill-box; transform-origin: center; animation: masc-blink 4.2s infinite; }
-.masc__m { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; transform-box: fill-box; transform-origin: center top; }
-.masc__stem { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
-.masc__ant { fill: #141414; stroke: var(--accent); stroke-width: 2; }
-.masc__w { fill: #1d1f14; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; transform-box: fill-box; animation: masc-flap var(--flap, 0.9s) ease-in-out infinite alternate; }
-.masc__w--l { transform-origin: 100% 50%; }
-.masc__w--r { transform-origin: 0% 50%; animation-name: masc-flap-r; }
+.masc__orb { width: 100%; height: 100%; flex: none; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 34% 30%, #fbffe6 0 8%, #d8ff00 28%, #2fe0a6 62%, #06302a 100%); box-shadow: 0 0 18px rgba(216, 255, 0, 0.55), 0 0 42px rgba(47, 224, 166, 0.3); animation: masc-breathe 3.2s ease-in-out infinite; }
+.masc.is-listen .masc__orb { animation-duration: 1.1s; box-shadow: 0 0 26px rgba(216, 255, 0, 0.8), 0 0 60px rgba(47, 224, 166, 0.45); }
+.masc.is-talk .masc__orb { animation: masc-breathe 0.35s ease-in-out infinite; }
 .bot-fab.masc:hover { transform: scale(1.08); }
-.bot-fab.masc.on .masc__fig { filter: drop-shadow(0 0 10px rgba(216, 255, 0, 0.35)); }
-.masc.is-listen .masc__ant { fill: var(--accent); animation: masc-pulse 0.9s ease-in-out infinite; }
-.masc.is-talk .masc__m { animation: masc-talk 0.16s ease-in-out infinite alternate; }
 .masc.is-tp .masc__fig { animation: masc-tp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-@keyframes masc-bob { 50% { transform: translateY(-3px); } }
-@keyframes masc-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
-@keyframes masc-flap { from { transform: rotate(16deg); } to { transform: rotate(-20deg); } }
-@keyframes masc-flap-r { from { transform: rotate(-16deg); } to { transform: rotate(20deg); } }
-@keyframes masc-pulse { 50% { opacity: 0.45; } }
-@keyframes masc-talk { from { transform: scaleY(1); } to { transform: scaleY(2.2); } }
-@keyframes masc-tp { 0% { opacity: 1; transform: scale(1); } 35% { opacity: 0; transform: scale(0.2); filter: drop-shadow(0 0 18px var(--accent)); } 60% { opacity: 0; transform: scale(0.2); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes masc-breathe { 50% { transform: scale(1.06); } }
+@keyframes masc-tp { 0% { opacity: 1; transform: scale(1); } 35% { opacity: 0; transform: scale(0.2); } 60% { opacity: 0; transform: scale(0.2); } 100% { opacity: 1; transform: scale(1); } }
 .masc-say { position: fixed; z-index: 51; max-width: min(16rem, calc(100vw - 1.5rem)); padding: 0.45rem 0.9rem; border: 1.5px solid var(--accent); border-radius: 999px; background: #141414; color: #f6f6f1; font-family: var(--f-body); font-weight: 600; font-size: 15px; line-height: 1.25; white-space: nowrap; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity 0.3s ease; }
 .masc-say[hidden] { display: none; }
 .masc-say.on { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .masc__body, .masc__w, .masc__eyes ellipse, .masc.is-listen .masc__ant, .masc.is-talk .masc__m, .masc.is-tp .masc__fig { animation: none; }
-  .masc__fig { transition: none; }
-}
-/* the 3D character (mascot3d.min.js) draws into a canvas larger than the button; the drawn figure hides then */
-.bot-fab.masc .masc__gl { position: absolute; left: 50%; top: 50%; width: 300%; height: 300%; translate: -50% -58%; pointer-events: none; rotate: var(--tilt, 0deg); transition: rotate 0.25s ease; }
+@media (prefers-reduced-motion: reduce) { .masc__orb, .masc.is-tp .masc__fig { animation: none; } }
+/* the shader orb draws into a canvas larger than the button (room for its glow); the CSS orb hides then */
+.bot-fab.masc .masc__gl { position: absolute; left: 50%; top: 50%; width: 200%; height: 200%; translate: -50% -50%; pointer-events: none; }
 .bot-fab.masc.has-gl .masc__fig { display: none; }
-@media (min-width: 761px) { .bot-fab.masc.has-gl { width: 4.4rem; height: 4.4rem; } }
 .masc.is-tp .masc__gl { animation: masc-tp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .masc-say { white-space: normal; text-wrap: balance; border-radius: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { .masc.is-tp .masc__gl { animation: none; } .bot-fab.masc .masc__gl { transition: none; } }
@@ -1782,7 +1762,6 @@ html.masc-stage .bot__mic.on { box-shadow: 0 0 0 0 rgba(216, 255, 0, 0.6); anima
 /* the character itself: big, in the middle, above the dimmed page and the panel */
 html.masc-stage .bot-fab.masc { position: fixed; z-index: 60; left: 50%; right: auto; top: var(--stage-y); bottom: auto; width: 6.5rem; height: 6.5rem; translate: -50% -50% !important; opacity: 1; pointer-events: auto; transform: none; transition: none; }
 html.masc-stage .bot-fab.masc.off { opacity: 1; transform: none; pointer-events: auto; }
-html.masc-stage .bot-fab.masc .masc__fig { width: 160%; height: 160%; }
 html.masc-stage .masc-say { display: none; }
 @media (min-width: 761px) { html.masc-stage { --stage-y: clamp(13rem, 33vh, 19rem); } html.masc-stage .bot-fab.masc { width: 8rem; height: 8rem; } html.masc-stage .bot__log { padding-top: calc(var(--stage-y) + 4.5rem); } }
 @media (prefers-reduced-motion: reduce) { html.masc-stage .bot.fxfab-open, html.masc-stage .bot__mic.on { animation: none; } }
