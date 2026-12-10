@@ -1748,6 +1748,7 @@ h1, h2, h3, .svc__h, .l3__line, .cc h3, .card h3 { letter-spacing: -0.012em; wor
 /* the 3D character (mascot3d.min.js) draws into a canvas larger than the button; the drawn figure hides then */
 .bot-fab.masc .masc__gl { position: absolute; left: 50%; top: 50%; width: 300%; height: 300%; translate: -50% -58%; pointer-events: none; rotate: var(--tilt, 0deg); transition: rotate 0.25s ease; }
 .bot-fab.masc.has-gl .masc__fig { display: none; }
+@media (min-width: 761px) { .bot-fab.masc.has-gl { width: 4.4rem; height: 4.4rem; } }
 .masc.is-tp .masc__gl { animation: masc-tp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .masc-say { white-space: normal; text-wrap: balance; border-radius: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { .masc.is-tp .masc__gl { animation: none; } .bot-fab.masc .masc__gl { transition: none; } }

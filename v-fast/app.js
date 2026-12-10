@@ -1187,7 +1187,7 @@
       var b = lists(n) ? n : lists(ctxNiche) ? ctxNiche : sid === "assistant" ? "office" : lists("other") ? "other" : null;
       return b ? "#/for/" + b + "/" + sid : "#/" + sid;
     }
-    function priceLine(sid) { var d = document.createElement("div"); d.className = "bot__price"; d.innerHTML = priceHtml(sid); d._re = function () { d.innerHTML = priceHtml(sid); }; if (d.innerHTML) { log.appendChild(d); log.scrollTop = log.scrollHeight; } }
+    function priceLine(sid) { var d = document.createElement("div"); d.className = "bot__price"; d.innerHTML = priceHtml(sid); d._re = function () { d.innerHTML = priceHtml(sid); }; if (d.innerHTML) { log.appendChild(d); log.scrollTop = log.scrollHeight; } masc("prop", sid); }
     /* the first question is about the visitor's pain, and each answer is a solution to that pain, not a random task page */
     var PAINS = { few: ["site", "reviews", "social"], replies: ["bot"], noshow: ["mail"], lost: ["leads"], posts: ["social"], other: [] };
     function pain(id) {
@@ -1268,7 +1268,7 @@
       } else {
         /* not understood: first ask once more with the choices, then offer the job done individually, with a ready message */
         misses++;
-        if (misses < 2) { sayK("bot.more"); chips(); var mw = $(".bot__chips", log); if (mw) { log.appendChild(mw); log.scrollTop = log.scrollHeight; } }
+        if (misses < 2) { masc("shrug"); sayK("bot.more"); chips(); var mw = $(".bot__chips", log); if (mw) { log.appendChild(mw); log.scrollTop = log.scrollHeight; } }
         else { sayK("bot.custom"); link(taskHref(ctxNiche, "custom"), function () { return t("sv.custom.h"); }); showDraft(draftFor(text), text); }
       }
     }
@@ -1277,12 +1277,13 @@
     var meta = $('meta[name="chat-api"]'), API = meta ? meta.getAttribute("content") : "", hist = [];
     function ask(text) {
       hist.push({ role: "user", content: text });
+      masc("think"); masc("prop", "");
       var wait = say("b", t("bot.think")); wait.classList.add("bub--t"); wait.innerHTML = "<i></i><i></i><i></i>";
       var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 12000);
       fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ lang: lang, messages: hist.slice(-12) }) })
         .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
         .then(function (j) {
-          clearTimeout(to); wait.remove();
+          clearTimeout(to); wait.remove(); masc("thinkEnd");
           if (!j || typeof j.reply !== "string" || !j.reply.trim() || /^\[object /.test(j.reply)) throw new Error("bad");
           say("b", j.reply); hist.push({ role: "assistant", content: j.reply }); speak(j.reply);
           if (j.service && (j.niche || F.sv && F.sv[j.service])) {
@@ -1294,7 +1295,7 @@
             showDraft(j.draft);
           }
         })
-        .catch(function () { clearTimeout(to); wait.remove(); local(text); speakLast(); });
+        .catch(function () { clearTimeout(to); wait.remove(); masc("thinkEnd"); local(text); speakLast(); });
     }
     var answered = false;
     function answer(text) {
@@ -1307,7 +1308,7 @@
     var back = document.createElement("div"); back.className = "bot-back"; back.hidden = true; back.setAttribute("aria-hidden", "true");
     box.parentNode.insertBefore(back, box);
     back.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); close(); });
-    function open() { box.hidden = false; back.hidden = false; fab.setAttribute("aria-expanded", "true"); fab.classList.add("on"); if (!answered) chips(); if (innerWidth > 760) setTimeout(function () { inp.focus(); }, 50); }
+    function open() { box.hidden = false; back.hidden = false; fab.setAttribute("aria-expanded", "true"); fab.classList.add("on"); masc("hello"); if (!answered) chips(); if (innerWidth > 760) setTimeout(function () { inp.focus(); }, 50); }
     window.addEventListener("vf:lang", function () {
       /* a live call follows the site language too */
       if (rt && rt.dc && rt.dc.readyState === "open") rt.dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: "The visitor switched the site language to " + ({ en: "English", de: "German", uk: "Ukrainian", ru: "Russian" }[lang] || "English") + ". Speak only this language from now on." }] } }));
@@ -1317,7 +1318,7 @@
     window.addEventListener("vf:route", function () { if (!answered && !box.hidden) chips(); });
     relocWall = (function (old) { return function () { old(); if (!box.hidden && $(".bot__chips", log)) chips(); }; })(relocWall);
     $("#botHuman").addEventListener("click", function () { close(); });
-    function close() { box.hidden = true; back.hidden = true; fab.setAttribute("aria-expanded", "false"); fab.classList.remove("on"); voiceMode = false; hush(); stopMic(); }
+    function close() { box.hidden = true; back.hidden = true; fab.setAttribute("aria-expanded", "false"); fab.classList.remove("on"); voiceMode = false; hush(); stopMic(); masc("prop", ""); }
     /* voice first: opening the assistant starts listening at once, so a visitor can just talk */
     /* open: the character takes the stage and listens; a tap on it while open starts or stops listening */
     fab.addEventListener("click", function () { if (box.hidden) { open(); if ((SR || !rtOff) && !hot) listen(); } else if (SR || !rtOff) { if (hot) stopMic(); else listen(); } else inp.focus(); });

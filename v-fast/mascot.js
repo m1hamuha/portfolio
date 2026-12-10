@@ -12,7 +12,7 @@
   var fab = D.getElementById("botFab");
   if (!fab || W.__masc) return;
   W.__masc = true;
-  var V3D = "02afee65"; /* cache key of mascot3d.min.js */
+  var V3D = "d9692446"; /* cache key of mascot3d.min.js */
 
   var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reduced() { return !!(mq && mq.matches); }
@@ -49,6 +49,9 @@
     if (d.type === "listen") { if (stage() && !!d.on !== fab.classList.contains("is-listen")) sfx(d.on ? "up" : "down"); fab.classList.toggle("is-listen", !!d.on); }
     if (d.type === "talk") fab.classList.toggle("is-talk", !!d.on);
     if (d.type === "babble") sfx("babble", d.on);
+    /* the 3D fennec: a thing in its paws for the service it talks about, and small gestures */
+    if (d.type === "prop") { if (d.on) fab.dataset.prop = d.on; else delete fab.dataset.prop; }
+    if (/^(hello|joy|think|thinkEnd|shrug|nod)$/.test(d.type)) { try { fab.dispatchEvent(new CustomEvent("m3d", { detail: { g: d.type } })); } catch (er) {} }
   });
 
   /* ---------- sound: soft synthesized notes (no files), quiet, only after the visitor opened the assistant ---------- */
