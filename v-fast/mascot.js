@@ -40,6 +40,7 @@
     if (d.type === "talk") fab.classList.toggle("is-talk", !!d.on);
     if (d.type === "babble") sfx("babble", d.on);
     /* the orb: a pulse when a service is offered, and small gestures */
+    if (d.type === "dock") { if (d.on) { audioOn(); land(); clearTimeout(homeT); x = y = vx = vy = 0; fab.style.translate = ""; fab.classList.remove("off"); sfx("open"); } else { sfx("close"); fab.classList.remove("is-listen", "is-talk"); kick(); } }
     if (d.type === "prop") { if (d.on) fab.dataset.prop = d.on; else delete fab.dataset.prop; }
     if (/^(hello|joy|think|thinkEnd|shrug|nod)$/.test(d.type)) { try { fab.dispatchEvent(new CustomEvent("m3d", { detail: { g: d.type } })); } catch (er) {} }
   });
@@ -70,6 +71,7 @@
   /* ---------- the stage: while the assistant is open, the character sits in the middle and the talk happens around it ---------- */
   var box = D.getElementById("bot");
   function stage() { return root.classList.contains("masc-stage"); }
+  function docked() { return root.classList.contains("voice-dock"); } /* talking by voice right on the page: the orb stays in its corner */
   if (box) new MutationObserver(function () {
     var on = !box.hidden;
     if (on === stage()) return;
@@ -96,7 +98,7 @@
   }
   function step() {
     raf = 0;
-    if (stage()) { x = y = vx = vy = 0; fab.style.translate = ""; return; }
+    if (stage() || docked()) { x = y = vx = vy = 0; fab.style.translate = ""; return; }
     aim();
     vx = (vx + (tx - x) * 0.07) * 0.8;
     vy = (vy + (ty - y) * 0.07) * 0.8;
@@ -113,7 +115,7 @@
 
   W.addEventListener("scroll", function () {
     var dy = W.scrollY - lastY; lastY = W.scrollY;
-    if (stage()) return;
+    if (stage() || docked()) return;
     if (reduced() || target) { if (target) kick(); return; }
     /* the page carries it a little, then it flies back to its place */
     y = Math.max(-70, Math.min(70, y - dy * 0.35));
@@ -183,10 +185,10 @@
     var key = location.hash;
     io = new IntersectionObserver(function (es) {
       var e = es[es.length - 1];
-      if (!e.isIntersecting || pointed[key] || !D.getElementById("bot").hidden) return;
+      if (!e.isIntersecting || pointed[key] || !D.getElementById("bot").hidden || docked()) return;
       pointed[key] = true; io.disconnect(); io = null;
       setTimeout(function () {
-        if (!D.getElementById("bot").hidden) return;
+        if (!D.getElementById("bot").hidden || docked()) return;
         if (!reduced()) { target = btn; kick(); }
         show(SAY.pay[lang()], 3800);
       }, 500);
@@ -202,7 +204,7 @@
     if (done || !root.classList.contains("at-home")) return;
     homeT = setTimeout(function () {
       var card = D.querySelector("#work .cc.mid") || D.querySelector("#work .cc");
-      if (!card || !root.classList.contains("at-home") || !D.getElementById("bot").hidden || D.hidden) return;
+      if (!card || !root.classList.contains("at-home") || !D.getElementById("bot").hidden || D.hidden || docked()) return;
       try { sessionStorage.setItem("vf.masc.home", "1"); localStorage.setItem("vf.fx.fabCue", "1"); } catch (e) {}
       if (!reduced()) { target = card; kick(); }
       show(SAY.home[lang()], 4500);
