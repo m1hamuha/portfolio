@@ -1127,7 +1127,7 @@
     var DODGE = '.proof__chip, .proof__more, #phKnob, #scGain, #l3order, #orderClear, .plan__go, .plan, .nv .cc__go, #contact .msgs .btn, #contact .msgs__note, #contact .ct-chips li, #contact .order, #formOpen, #form input, #form textarea, #form button[type="submit"], #formMsg .btn, #l3note, #l3fee, .firm-lad__s, .firm-log__n, #firmExNext, .svc .btn, #firmMore', tick = 0;
     /* cards and list rows: the button steps aside only when it really sits on them (not when it grazes an edge) */
     var DODGE_BIG = '.proof__dots, #work .cc.mid, .nv .cc, #l3steps li, .firm-cat, .custom, .firm-log__list li, .firm__facts li, .firm-safe__list li, .firm-steps li';
-    function dodge() { tick = 0; if (fab.classList.contains("is-point")) { fab.classList.remove("off"); return; } /* pointing at something: it must stay visible */ var l = fab.offsetLeft, tp = fab.offsetTop, r = l + fab.offsetWidth, b = tp + fab.offsetHeight; function near(m) { return function (el) { if (!el.offsetWidth) return false; var q = el.getBoundingClientRect(); return q.right > l - m && q.left < r + m && q.bottom > tp - m && q.top < b + m; }; }
+    function dodge() { tick = 0; if (docked) { fab.classList.remove("off"); return; } if (fab.classList.contains("is-point")) { fab.classList.remove("off"); return; } /* pointing at something: it must stay visible */ var l = fab.offsetLeft, tp = fab.offsetTop, r = l + fab.offsetWidth, b = tp + fab.offsetHeight; function near(m) { return function (el) { if (!el.offsetWidth) return false; var q = el.getBoundingClientRect(); return q.right > l - m && q.left < r + m && q.bottom > tp - m && q.top < b + m; }; }
       var hit = box.hidden && ([].some.call(document.querySelectorAll(DODGE), near(12)) || [].some.call(document.querySelectorAll(DODGE_BIG), near(-10))); fab.classList.toggle("off", hit); }
     function later() { if (!tick) tick = requestAnimationFrame(dodge); }
     addEventListener("scroll", later, { passive: true }); addEventListener("resize", later); addEventListener("pointerup", function () { setTimeout(later, 450); }, { passive: true }); addEventListener("keyup", later); addEventListener("hashchange", function () { setTimeout(dodge, 400); }); $("#ph").addEventListener("transitionend", later); $("#ph").addEventListener("pointermove", later); $("#ph").addEventListener("pointerup", later); setTimeout(dodge, 300);
@@ -1187,7 +1187,7 @@
       var b = lists(n) ? n : lists(ctxNiche) ? ctxNiche : sid === "assistant" ? "office" : lists("other") ? "other" : null;
       return b ? "#/for/" + b + "/" + sid : "#/" + sid;
     }
-    function priceLine(sid) { var d = document.createElement("div"); d.className = "bot__price"; d.innerHTML = priceHtml(sid); d._re = function () { d.innerHTML = priceHtml(sid); }; if (d.innerHTML) { log.appendChild(d); log.scrollTop = log.scrollHeight; } }
+    function priceLine(sid) { var d = document.createElement("div"); d.className = "bot__price"; d.innerHTML = priceHtml(sid); d._re = function () { d.innerHTML = priceHtml(sid); }; if (d.innerHTML) { log.appendChild(d); log.scrollTop = log.scrollHeight; } masc("prop", sid); }
     /* the first question is about the visitor's pain, and each answer is a solution to that pain, not a random task page */
     var PAINS = { few: ["site", "reviews", "social"], replies: ["bot"], noshow: ["mail"], lost: ["leads"], posts: ["social"], other: [] };
     function pain(id) {
@@ -1197,11 +1197,9 @@
       PAINS[id].forEach(function (sid) { link(taskHref(n, sid), function () { return t("sv." + sid + ".h"); }); });
       /* several answers sit side by side like the first choices, so the character and the question stay in view */
       if (PAINS[id].length > 1) { var g = document.createElement("div"); g.className = "bot__opts"; $$(".bot__go", log).slice(-PAINS[id].length).forEach(function (x) { g.appendChild(x); }); log.appendChild(g); }
-      /* several answers sit side by side like the first choices, so the character and the question stay in view */
-      if (PAINS[id].length > 1) { var g = document.createElement("div"); g.className = "bot__opts"; $$(".bot__go", log).slice(-PAINS[id].length).forEach(function (x) { g.appendChild(x); }); log.appendChild(g); }
       if (PAINS[id][0]) priceLine(PAINS[id][0]);
       speak(text);
-      if (id === "other") { if (SR) setTimeout(function () { if (!box.hidden && !hot) listen(); }, 400); else inp.focus(); }
+      if (id === "other") { if (SR || !rtOff) setTimeout(function () { if (!box.hidden && !hot) listen(); }, 400); else inp.focus(); }
       return b;
     }
     function chips() {
@@ -1212,7 +1210,7 @@
         var a = document.createElement("button"); a.type = "button"; a.className = "bot__go"; a.innerHTML = "<span></span>" + '<svg class="ico"><use href="#i-arrow" /></svg>';
         a._re = function () { a.firstChild.textContent = t("bot.p." + id); }; a._re();
         a.addEventListener("click", function () {
-          answered = true; voiceMode = false; hush();
+          answered = true; voiceMode = false; hush(); if (rt) endLive();
           $$(".bot__chips", log).forEach(function (x) { x.remove(); });
           say("u", t("bot.p." + id)); pain(id);
         });
@@ -1270,7 +1268,7 @@
       } else {
         /* not understood: first ask once more with the choices, then offer the job done individually, with a ready message */
         misses++;
-        if (misses < 2) { sayK("bot.more"); chips(); var mw = $(".bot__chips", log); if (mw) { log.appendChild(mw); log.scrollTop = log.scrollHeight; } }
+        if (misses < 2) { masc("shrug"); sayK("bot.more"); chips(); var mw = $(".bot__chips", log); if (mw) { log.appendChild(mw); log.scrollTop = log.scrollHeight; } }
         else { sayK("bot.custom"); link(taskHref(ctxNiche, "custom"), function () { return t("sv.custom.h"); }); showDraft(draftFor(text), text); }
       }
     }
@@ -1279,12 +1277,13 @@
     var meta = $('meta[name="chat-api"]'), API = meta ? meta.getAttribute("content") : "", hist = [];
     function ask(text) {
       hist.push({ role: "user", content: text });
+      masc("think"); masc("prop", "");
       var wait = say("b", t("bot.think")); wait.classList.add("bub--t"); wait.innerHTML = "<i></i><i></i><i></i>";
       var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 12000);
       fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ lang: lang, messages: hist.slice(-12) }) })
         .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
         .then(function (j) {
-          clearTimeout(to); wait.remove();
+          clearTimeout(to); wait.remove(); masc("thinkEnd");
           if (!j || typeof j.reply !== "string" || !j.reply.trim() || /^\[object /.test(j.reply)) throw new Error("bad");
           say("b", j.reply); hist.push({ role: "assistant", content: j.reply }); speak(j.reply);
           if (j.service && (j.niche || F.sv && F.sv[j.service])) {
@@ -1296,7 +1295,7 @@
             showDraft(j.draft);
           }
         })
-        .catch(function () { clearTimeout(to); wait.remove(); local(text); speakLast(); });
+        .catch(function () { clearTimeout(to); wait.remove(); masc("thinkEnd"); local(text); speakLast(); });
     }
     var answered = false;
     function answer(text) {
@@ -1309,31 +1308,84 @@
     var back = document.createElement("div"); back.className = "bot-back"; back.hidden = true; back.setAttribute("aria-hidden", "true");
     box.parentNode.insertBefore(back, box);
     back.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); close(); });
-    function open() { box.hidden = false; back.hidden = false; fab.setAttribute("aria-expanded", "true"); fab.classList.add("on"); if (!answered) chips(); if (innerWidth > 760) setTimeout(function () { inp.focus(); }, 50); }
+    function open() { box.hidden = false; back.hidden = false; fab.setAttribute("aria-expanded", "true"); fab.classList.add("on"); masc("hello"); if (!answered) chips(); if (innerWidth > 760) setTimeout(function () { inp.focus(); }, 50); }
     window.addEventListener("vf:lang", function () {
+      /* a live call follows the site language too */
+      if (rt && rt.dc && rt.dc.readyState === "open") rt.dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: "The visitor switched the site language to " + ({ en: "English", de: "German", uk: "Ukrainian", ru: "Russian" }[lang] || "English") + ". Speak only this language from now on." }] } }));
       $$("*", log).forEach(function (el) { if (el._re) el._re(); });
       if ($(".bot__chips", log)) chips();
     });
     window.addEventListener("vf:route", function () { if (!answered && !box.hidden) chips(); });
     relocWall = (function (old) { return function () { old(); if (!box.hidden && $(".bot__chips", log)) chips(); }; })(relocWall);
     $("#botHuman").addEventListener("click", function () { close(); });
-    function close() { box.hidden = true; back.hidden = true; fab.setAttribute("aria-expanded", "false"); fab.classList.remove("on"); voiceMode = false; hush(); stopMic(); }
+    function close() { box.hidden = true; back.hidden = true; fab.setAttribute("aria-expanded", "false"); fab.classList.remove("on"); voiceMode = false; hush(); stopMic(); masc("prop", ""); }
     /* voice first: opening the assistant starts listening at once, so a visitor can just talk */
     /* open: the character takes the stage and listens; a tap on it while open starts or stops listening */
-    fab.addEventListener("click", function () { if (box.hidden) { open(); if (SR && !hot) listen(); } else if (SR) { if (hot) stopMic(); else listen(); } else inp.focus(); });
+    /* voice right on the page (owner's choice, Dec 2026): a tap on the orb starts a spoken conversation without opening
+       any window; a small card next to the orb shows the last answer and its link, with "type instead" and "end".
+       Only "type instead" opens the text chat. Without any voice in the browser the tap opens the text chat. */
+    var docked = false, dock = document.createElement("div");
+    dock.className = "bot-dock"; dock.id = "botDock"; dock.hidden = true; dock.setAttribute("aria-live", "polite");
+    dock.innerHTML = '<div class="bot-dock__said"></div><div class="bot-dock__reply"></div><div class="bot-dock__out"></div>' +
+      '<div class="bot-dock__bar"><span class="bot-dock__st"></span><button type="button" class="bot-dock__kb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" /><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14.2h8" /></svg><span></span></button><button type="button" class="bot-dock__x"><svg class="ico ph" aria-hidden="true"><use href="#l-close" /></svg></button></div>';
+    document.body.appendChild(dock);
+    var dSaid = $(".bot-dock__said", dock), dReply = $(".bot-dock__reply", dock), dOut = $(".bot-dock__out", dock), dSt = $(".bot-dock__st", dock), dKb = $(".bot-dock__kb", dock), dX = $(".bot-dock__x", dock);
+    function dockText() { dKb.lastChild.textContent = t("bot.type"); dX.setAttribute("aria-label", t("bot.end")); dX.title = t("bot.end"); dockState(); }
+    /* the card sits right above the orb, wherever the orb's corner is on this page */
+    function dockPlace() { if (!docked) return; var r = fab.getBoundingClientRect(); dock.style.bottom = Math.max(8, Math.round(innerHeight - r.top + 14)) + "px"; if (innerWidth > 760) dock.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px"; else dock.style.right = ""; }
+    addEventListener("resize", dockPlace);
+    function dockState() { dockPlace(); dSt.textContent = fab.classList.contains("is-talk") ? "" : hot ? t("bot.listen") : ""; dock.classList.toggle("is-hot", hot); }
+    /* the card mirrors the current turn of the chat log: what the visitor said, the answer, links and price */
+    function dockSync() {
+      if (!docked) return;
+      var kids = [].slice.call(log.children), u = -1;
+      kids.forEach(function (k, i) { if (k.classList.contains("bub--u")) u = i; });
+      var turn = kids.slice(u + 1), lastU = u >= 0 ? kids[u] : null, b = turn.filter(function (k) { return k.classList.contains("bub--b") && !k.classList.contains("bub--t"); }).pop();
+      dSaid.textContent = lastU ? lastU.textContent : ""; dSaid.hidden = !lastU;
+      var thinking = turn.some(function (k) { return k.classList.contains("bub--t"); });
+      dReply.textContent = b ? b.textContent : thinking ? "…" : ""; dReply.hidden = !b && !thinking;
+      dOut.innerHTML = "";
+      turn.forEach(function (k) {
+        if (k.matches("a.bot__go, .bot__price") || k.querySelector && k.querySelector("a.bot__go")) {
+          var c = k.cloneNode(true); dOut.appendChild(c);
+        }
+      });
+      dOut.hidden = !dOut.children.length;
+      dock.classList.toggle("has-text", !dSaid.hidden || !dReply.hidden || !dOut.hidden);
+      dockState();
+    }
+    new MutationObserver(dockSync).observe(log, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(dockState).observe(fab, { attributes: true, attributeFilter: ["class"] });
+    dOut.addEventListener("click", function (e) {
+      var a = e.target.closest("a"); if (!a) return;
+      /* a draft button or a link: the text chat handles drafts; plain links go and the talk goes on */
+      if (!a.getAttribute("href") || a.getAttribute("href") === "#") { e.preventDefault(); toText(); }
+    });
+    function startDock() { docked = true; dock.hidden = false; document.documentElement.classList.add("voice-dock"); masc("dock", true); dockText(); dockSync(); fab.setAttribute("aria-expanded", "true"); if (!hot) listen(); }
+    function endDock() { if (!docked) return; docked = false; dock.hidden = true; document.documentElement.classList.remove("voice-dock"); masc("dock", false); voiceMode = false; hush(); stopMic(); masc("prop", ""); if (box.hidden) fab.setAttribute("aria-expanded", "false"); }
+    function toText() { var wasDock = docked; endDock(); open(); if (wasDock) setTimeout(function () { inp.focus(); }, 60); }
+    dKb.addEventListener("click", toText);
+    dX.addEventListener("click", endDock);
+    window.addEventListener("vf:lang", function () { if (docked) dockText(); });
+    fab.addEventListener("click", function () {
+      if (!box.hidden) { if (SR || !rtOff) { if (hot) stopMic(); else listen(); } else inp.focus(); return; }
+      if (!(SR || (API && !rtOff))) { open(); return; }
+      if (!docked) { startDock(); return; }
+      if (hot) stopMic(); else listen();
+    });
     $("#botClose").addEventListener("click", close);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (!box.hidden) close(); else if (docked) endDock(); });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var v = inp.value.trim(); if (!v) return;
-      voiceMode = false; hush();
+      voiceMode = false; hush(); if (rt) endLive();
       say("u", v); inp.value = ""; answer(v);
     });
     /* voice */
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, hot = false;
     var CODES = { en: "en-US", de: "de-DE", uk: "uk-UA", ru: "ru-RU" };
     function masc(type, on) { try { window.dispatchEvent(new CustomEvent("vf:masc", { detail: { type: type, on: on } })); } catch (e) {} }
-    function stopMic() { hot = false; mic.classList.remove("on"); masc("listen", false); if (rec) { try { rec.stop(); } catch (e) {} } }
+    function stopMic() { if (rt) { endLive(); return; } hot = false; mic.classList.remove("on"); masc("listen", false); if (rec) { try { rec.stop(); } catch (e) {} } }
     /* a visitor who spoke hears the answer, and then the assistant listens again: a conversation, not a form */
     var synth = window.speechSynthesis, voiceMode = false;
     function hush() { if (synth) { try { synth.cancel(); } catch (e) {} } masc("talk", false); }
@@ -1353,13 +1405,115 @@
         u.onstart = function () { masc("talk", true); };
         u.onend = u.onerror = function () {
           masc("talk", false);
-          if (voiceMode && !box.hidden && SR && !hot) setTimeout(function () { if (voiceMode && !box.hidden && !hot) listen(); }, 250);
+          if (voiceMode && (!box.hidden || docked) && SR && !hot) setTimeout(function () { if (voiceMode && (!box.hidden || docked) && !hot) listen(); }, 250);
         };
         synth.speak(u);
       } catch (e) { masc("talk", false); }
     }
     function speakLast() { var b = $$(".bub--b", log).pop(); if (b) speak(b.textContent); }
+    /* live voice (OpenAI Realtime over WebRTC): a natural, fast spoken conversation with the character.
+       The Worker opens the call with its own key and holds the limits (7 minutes a call, pauses, a daily cap); the page
+       only sends its WebRTC offer. Without a key on the Worker, the browser voice above is used. */
+    var rt = null, rtOff = !window.RTCPeerConnection || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    function endLive() {
+      if (!rt) return;
+      var s = rt; rt = null; clearTimeout(s.idle); clearTimeout(s.cap); clearTimeout(s.wrap);
+      if (s.id) { try { fetch(API.replace(/\/+$/, "") + "/voice/end", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: s.id }) }); } catch (e) {} }
+      try { s.dc && s.dc.close(); } catch (e) {}
+      try { s.pc.close(); } catch (e) {}
+      if (s.mic) s.mic.getTracks().forEach(function (k) { k.stop(); });
+      if (s.audio) { s.audio.srcObject = null; s.audio.remove(); }
+      hot = false; mic.classList.remove("on"); masc("listen", false); masc("talk", false); inp.placeholder = t("bot.ph");
+    }
+    function liveShow(a) {
+      var n = a && typeof a.niche === "string" && t("n." + a.niche) ? a.niche : null;
+      var s = a && typeof a.service === "string" && F.sv && F.sv[a.service] ? a.service : null;
+      if (s) { link(taskHref(n, s), function () { return t("sv." + s + ".h") + (n ? ", " + t("n." + n) : ""); }); priceLine(s); }
+      else if (n) link("#/for/" + n, function () { return t("n." + n); });
+      else if (a && typeof a.draft === "string" && a.draft.trim()) showDraft(a.draft.replace(/[–—]/g, "-").slice(0, 800));
+    }
+    function live() {
+      hush(); voiceMode = true; hot = true; mic.classList.add("on"); masc("listen", true); inp.placeholder = t("bot.listen");
+      var s = rt = { pc: null }, base = API.replace(/\/+$/, "");
+      function bail() { if (rt !== s) return; endLive(); rtOff = true; listen(); }
+      function idle() { clearTimeout(s.idle); s.idle = setTimeout(function () { if (rt === s) endLive(); }, 45000); }
+      /* ask first whether live voice is on, so the mic is not opened twice while the Worker has no key */
+      fetch(base + "/voice/call?probe=1", { method: "POST" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (p) { if (!p || !p.on) throw new Error("off"); return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); })
+        .then(function (m) {
+        if (rt !== s) { m.getTracks().forEach(function (k) { k.stop(); }); return; }
+        s.mic = m;
+        var pc = s.pc = new RTCPeerConnection();
+        s.audio = document.createElement("audio"); s.audio.autoplay = true; s.audio.hidden = true; document.body.appendChild(s.audio);
+        pc.ontrack = function (e) { s.audio.srcObject = e.streams[0]; };
+        pc.addTrack(s.mic.getTracks()[0], s.mic);
+        var dc = s.dc = pc.createDataChannel("oai-events");
+        /* history typed before going live, so the character keeps the context */
+        dc.onopen = function () {
+          hist.slice(-8).forEach(function (m) {
+            dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "message", role: m.role, content: [{ type: m.role === "user" ? "input_text" : "output_text", text: m.content }] } }));
+          });
+          idle();
+        };
+        dc.onmessage = function (ev) {
+          var e; try { e = JSON.parse(ev.data); } catch (x) { return; }
+          switch (e.type) {
+            case "input_audio_buffer.speech_started": masc("talk", false); masc("listen", true); idle(); break;
+            case "output_audio_buffer.started": masc("listen", false); masc("talk", true); idle(); break;
+            case "output_audio_buffer.stopped": case "output_audio_buffer.cleared": masc("talk", false); if (rt === s) masc("listen", true); idle(); break;
+            case "conversation.item.input_audio_transcription.completed":
+              if (e.transcript && e.transcript.trim()) { answered = true; $$(".bot__chips", log).forEach(function (x) { x.remove(); }); say("u", e.transcript.trim()); hist.push({ role: "user", content: e.transcript.trim().slice(0, 400) }); }
+              break;
+            case "response.output_audio_transcript.done":
+              if (e.transcript && e.transcript.trim()) { say("b", e.transcript.trim()); hist.push({ role: "assistant", content: e.transcript.trim().slice(0, 400) }); }
+              break;
+            case "response.done":
+              var out = (e.response && e.response.output) || [], spoke = false, called = false;
+              out.forEach(function (it) {
+                if (it.type === "message") spoke = true;
+                if (it.type === "function_call" && it.name === "show_solution") {
+                  called = true;
+                  var a = null; try { a = JSON.parse(it.arguments || "{}"); } catch (x) {}
+                  liveShow(a);
+                  dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "function_call_output", call_id: it.call_id, output: "{\"shown\":true}" } }));
+                }
+              });
+              /* it showed something without a word: let it say one short line about it */
+              if (called && !spoke) dc.send(JSON.stringify({ type: "response.create" }));
+              break;
+            case "error": if (!s.started) bail(); break;
+            case "session.created": s.started = true; break;
+          }
+        };
+        return pc.createOffer().then(function (o) { return pc.setLocalDescription(o).then(function () { return o; }); }).then(function (o) {
+          return fetch(base + "/voice/call?lang=" + lang, { method: "POST", body: o.sdp, headers: { "Content-Type": "application/sdp" } });
+        }).then(function (r) {
+          if (r.status === 429 || /json/.test(r.headers.get("Content-Type") || "")) return r.json().then(function (j) { var e = new Error("limit"); e.limit = (j && j.limit) || "hour"; throw e; });
+          if (!r.ok) throw new Error(String(r.status));
+          s.id = r.headers.get("X-Call-Id") || ""; s.max = (Number(r.headers.get("X-Call-Max")) || 420) * 1000;
+          return r.text();
+        }).then(function (sdp) {
+          if (rt !== s) return;
+          /* near the limit the character says a warm goodbye and points to the request button; the Worker hangs up at the limit anyway */
+          s.wrap = setTimeout(function () {
+            if (rt !== s || !s.dc || s.dc.readyState !== "open") return;
+            s.dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: "Time is almost over. In one or two short sentences say a warm goodbye and suggest sending Mikhail a request with the button on the screen." }] } }));
+            s.dc.send(JSON.stringify({ type: "response.create" }));
+          }, Math.max(10000, s.max - 40000));
+          s.cap = setTimeout(function () { if (rt === s) { endLive(); say("b", t("bot.timeup")); } }, s.max);
+          return pc.setRemoteDescription({ type: "answer", sdp: sdp });
+        });
+      }).catch(function (err) {
+        /* no live voice (no key yet, or blocked): the browser voice answers instead; a refused mic stays refused */
+        if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) { endLive(); say("b", t("bot.nomic")); return; }
+        /* a limit: say so kindly and keep typed chat and the request button; no browser-voice loophole around it */
+        if (err && err.limit) { endLive(); voiceMode = false; say("b", t("bot.limit")); return; }
+        bail();
+      });
+    }
     function listen() {
+      if (API && !rtOff) { live(); return; }
       if (!SR) { say("b", t("bot.nomic")); return; }
       hush();
       rec = new SR(); rec.lang = CODES[lang] || "en-US"; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
