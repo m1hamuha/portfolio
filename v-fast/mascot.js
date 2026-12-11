@@ -13,7 +13,7 @@
   var fab = D.getElementById("botFab");
   if (!fab || W.__masc) return;
   W.__masc = true;
-  var VORB = "d69c55d2"; /* cache key of orb.js */
+  var VORB = "7cb71ba1"; /* cache key of orb.js */
 
   var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reduced() { return !!(mq && mq.matches); }

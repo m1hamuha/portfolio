@@ -12,7 +12,7 @@ const VS = `attribute vec2 p; varying vec2 v; void main(){ v = p; gl_Position = 
 
 const FS = `precision mediump float;
 varying vec2 v;
-uniform float t, listen, talk, think, pulse, spin, wob, lvl;
+uniform float t, listen, talk, think, pulse, spin, wob, lvl, px;
 // 3D simplex noise (Ashima Arts, MIT)
 vec3 m289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
 vec4 m289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
@@ -42,9 +42,10 @@ void main(){
   float a = atan(uv.y, uv.x), d = length(uv);
   // the edge breathes, ripples while talking and wobbles on a shrug
   float R = 0.5 + 0.018*sin(t*1.6) + 0.06*listen + 0.05*pulse;
-  float edge = sn(vec3(cos(a)*1.4, sin(a)*1.4, t*0.6))*0.012
-             + talk*lvl*(0.05*sn(vec3(cos(a)*2.6, sin(a)*2.6, t*3.2)) + 0.03*sin(a*6.0 + t*9.0))
+  // the edge stays a clean circle at rest; it only ripples while talking and wobbles on a shrug
+  float edge = talk*lvl*0.035*sn(vec3(cos(a)*1.3, sin(a)*1.3, t*2.4))
              + wob*0.05*sin(a*3.0 + t*14.0);
+  float R0 = R;
   R += edge;
   float r = d / R;
   vec3 lime = vec3(0.847, 1.0, 0.0), mint = vec3(0.2, 1.0, 0.72), deep = vec3(0.02, 0.17, 0.13), white = vec3(1.0, 1.0, 0.92);
@@ -66,30 +67,34 @@ void main(){
     col += white * pow(max(0.0, 1.0 - length(uv/R - vec2(-0.32, 0.36))/0.55), 3.0) * 0.55;
     col += lime * pow(1.0 - z, 3.0) * (0.9 + 0.6*listen);
     col += white * (0.18*pulse + 0.12*talk*lvl) * z;
-    alpha = smoothstep(1.0, 0.97, r);
+    float aa = 1.6*px/R;
+    alpha = 1.0 - smoothstep(1.0 - aa, 1.0, r);
   }
   // glow around it
-  float g = exp(-max(0.0, d - R) * (5.0 - 1.5*listen - 1.2*talk*lvl - 2.0*pulse)) * (0.8 + 0.25*listen + 0.3*talk*lvl + 0.5*pulse);
+  float g = exp(-max(0.0, d - R) * (5.5 - 1.2*listen - 1.0*talk*lvl - 1.8*pulse)) * (0.8 + 0.25*listen + 0.3*talk*lvl + 0.5*pulse);
   // listening: soft rings going out
   float rings = 0.0;
-  if (listen > 0.01) { float k = fract(t*0.7); rings = listen * smoothstep(0.03, 0.0, abs(d - R*(1.05 + k*0.75))) * (1.0 - k) * 0.7;
-                       float k2 = fract(t*0.7 + 0.5); rings += listen * smoothstep(0.03, 0.0, abs(d - R*(1.05 + k2*0.75))) * (1.0 - k2) * 0.7; }
+  if (listen > 0.01) { float k = fract(t*0.7); rings = listen * smoothstep(0.03, 0.0, abs(d - R0*(1.05 + k*0.75))) * (1.0 - k) * 0.7;
+                       float k2 = fract(t*0.7 + 0.5); rings += listen * smoothstep(0.03, 0.0, abs(d - R0*(1.05 + k2*0.75))) * (1.0 - k2) * 0.7; }
   // thinking: three sparks run round the edge
   float sp = 0.0;
-  if (think > 0.01) { for (int i = 0; i < 3; i++) { float ang = t*3.2 + float(i)*2.094; vec2 c = vec2(cos(ang), sin(ang)) * R * 1.22; sp += think * smoothstep(0.06, 0.0, length(uv - c)); } }
+  if (think > 0.01) { for (int i = 0; i < 3; i++) { float ang = t*3.2 + float(i)*2.094; vec2 c = vec2(cos(ang), sin(ang)) * R0 * 1.22; sp += think * smoothstep(0.06, 0.0, length(uv - c)); } }
   vec3 halo = mix(mint, lime, 0.6) * (g + rings) + white * sp;
-  float fade = 1.0 - smoothstep(0.75, 0.98, max(abs(uv.x), abs(uv.y)));
-  halo *= fade;
-  float ha = clamp(g + rings + sp, 0.0, 1.0) * (1.0 - alpha) * fade;
-  vec3 outc = col * alpha + halo * (1.0 - alpha);
-  gl_FragColor = vec4(outc, clamp(alpha + ha, 0.0, 1.0));
+  // everything outside the ball fades out in a circle well before the canvas edge: no square, no cut glow
+  float fade = 1.0 - smoothstep(0.5, 0.98, d);
+  // premultiplied alpha: no dark fringe on light or dark pages
+  vec3 hc = clamp(halo * fade, 0.0, 1.0);
+  float hn = max(hc.r, max(hc.g, hc.b));
+  vec3 hcol = hn > 0.0 ? hc / hn : vec3(0.0);
+  float hA = clamp(hn, 0.0, 1.0) * (1.0 - alpha);
+  gl_FragColor = vec4(col * alpha + hcol * hA, alpha + hA);
 }`;
 
 export function mount(host, opts) {
   const canvas = document.createElement("canvas");
   canvas.className = "masc__gl";
   canvas.setAttribute("aria-hidden", "true");
-  const gl = canvas.getContext("webgl", { premultipliedAlpha: false, alpha: true, antialias: false });
+  const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl) return null;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const pr = gl.createProgram();
@@ -99,8 +104,7 @@ export function mount(host, opts) {
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ["t", "listen", "talk", "think", "pulse", "spin", "wob", "lvl"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
-  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  const U = {}; ["t", "listen", "talk", "think", "pulse", "spin", "wob", "lvl", "px"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
   host.appendChild(canvas);
 
   const reduce = !!(opts && opts.reduced);
@@ -149,7 +153,7 @@ export function mount(host, opts) {
     size();
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(U.t, reduce ? 3.0 : t); gl.uniform1f(U.listen, S.listen); gl.uniform1f(U.talk, S.talk); gl.uniform1f(U.think, S.think);
-    gl.uniform1f(U.pulse, S.pulse); gl.uniform1f(U.spin, S.spin); gl.uniform1f(U.wob, S.wob); gl.uniform1f(U.lvl, lvl);
+    gl.uniform1f(U.pulse, S.pulse); gl.uniform1f(U.spin, S.spin); gl.uniform1f(U.wob, S.wob); gl.uniform1f(U.lvl, lvl); gl.uniform1f(U.px, 2 / canvas.width);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (!reduce && visible && !document.hidden) play();
   }
