@@ -15,7 +15,7 @@
   function loadScene() {
     if (!host) return;
     /* fixed full-screen background */
-    import("./scene.min.js?v=63337202").then(function (m) {
+    import("./scene.min.js?v=e52d7051").then(function (m) {
       var scene = m.start(host, { reduce: reduce });
       if (!scene) return;
       document.documentElement.classList.add("has-gl");
@@ -26,9 +26,9 @@
       function dim(v) { bg.style.setProperty("--gl", String(v)); }
       function sync() {
         var h = location.hash, nm = h.match(/^#\/for\/([a-z]+)/), sv = /^#\/[a-z]+$/.test(h);
-        if (nm) { scene.focus(NICHES.indexOf(nm[1])); dim(/\/for\/[a-z]+\/[a-z]+/.test(h) ? 0.45 : 0.75); }
-        else if (sv) { scene.focus(-1); dim(0.35); }
-        else if (h === "#contact") { scene.focus(-1); dim(0.35); }
+        if (nm) { scene.focus(NICHES.indexOf(nm[1])); dim(/\/for\/[a-z]+\/[a-z]+/.test(h) ? 0.14 : 0.45); }
+        else if (sv) { scene.focus(-1); dim(0.18); }
+        else if (h === "#contact") { scene.focus(-1); dim(0.18); }
         else { scene.focus(-1); dim(1); }
       }
       window.addEventListener("hashchange", sync);
