@@ -6,12 +6,9 @@
   "scripts": {
     "test": "node --test tests/*.mjs",
     "serve": "python3 -m http.server 4173",
-    "pw": "playwright-cli",
-    "build:mascot": "esbuild v-fast/src/mascot3d.js --bundle --format=esm --minify --legal-comments=eof --outfile=v-fast/mascot3d.min.js"
+    "pw": "playwright-cli"
   },
   "devDependencies": {
-    "@playwright/cli": "0.1.25",
-    "three": "0.187.0",
-    "esbuild": "0.28.2"
+    "@playwright/cli": "0.1.25"
   }
 }
