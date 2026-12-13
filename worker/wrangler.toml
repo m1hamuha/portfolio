@@ -9,3 +9,19 @@ binding = "AI"
 ALLOW_ORIGIN = "https://m1hamuha.github.io"
 # MODEL = "@cf/google/gemma-3-12b-it"
 # OR_MODEL = "qwen/qwen3.6-flash"   # OpenRouter model; the key itself goes in a secret: wrangler secret put OPENROUTER_API_KEY
+# RT_MODEL = "gpt-realtime-2.1-mini"   # live voice; key: wrangler secret put OPENAI_API_KEY
+# RT_VOICE = "marin"                # OpenAI voice: marin, cedar, coral, shimmer, ...
+# CALL_MAX_SEC = "420"     # live voice: one call lasts at most 7 minutes (the Worker hangs up itself)
+# CALLS_PER_HOUR = "3"     # calls per visitor per hour
+# MINUTES_PER_DAY = "15"   # talk minutes per visitor per day
+# COOLDOWN_SEC = "600"     # pause after a call that ran to the limit
+# DAILY_MINUTES = "90"     # all visitors together per day: the spending cap (about $2-5 a day at most)
+
+# live voice limits live here (free plan works: SQLite-backed Durable Objects)
+[[durable_objects.bindings]]
+name = "GUARD"
+class_name = "VoiceGuard"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VoiceGuard"]

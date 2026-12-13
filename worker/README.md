@@ -49,3 +49,25 @@ node worker/test.mjs
 
 The Worker then asks OpenRouter first (model `qwen/qwen3.6-flash`, change it with `OR_MODEL` in
 `wrangler.toml`) and falls back to free Workers AI if OpenRouter fails or the credit runs out.
+
+## Live voice through OpenAI Realtime (optional, paid by usage)
+
+With this on, the character talks back in a natural, fast voice (speech to speech, about half a second)
+instead of the browser's robotic one. Without it, everything keeps working with the browser voice.
+
+1. Create a key at https://platform.openai.com/api-keys and put a monthly limit on the project.
+2. From this folder: `npx wrangler secret put OPENAI_API_KEY` (paste the key when asked; never into the site or a chat).
+3. `npx wrangler deploy`.
+
+The page sends its WebRTC offer to `POST /voice/call`; the Worker opens the call with the real key (it never reaches
+the page) and keeps the limits in a Durable Object (`VoiceGuard`, created by `wrangler deploy`, free plan is fine):
+
+- one call lasts at most 7 minutes: the Worker hangs it up itself, even if the page is closed or tampered with;
+  40 seconds before that the character says goodbye and points to the request button;
+- one call at a time per visitor; after a call that ran to the limit, a 10-minute pause;
+- at most 3 calls an hour and 15 talk minutes a day per visitor (per IPv4 address or IPv6 /64);
+- all visitors together: 90 minutes a day, a hard cap on spending (gpt-realtime-2.1-mini costs roughly $0.02-0.05 a minute, so about $2-5 a day at most);
+- a call also ends after 45 seconds of silence.
+
+Change any of them with `CALL_MAX_SEC`, `CALLS_PER_HOUR`, `MINUTES_PER_DAY`, `COOLDOWN_SEC`, `DAILY_MINUTES` in
+`wrangler.toml`; model and voice with `RT_MODEL` and `RT_VOICE`.
