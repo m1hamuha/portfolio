@@ -2440,44 +2440,94 @@ html.voice-dock .fxfab-cue, html.voice-dock .masc-say { display: none !important
   .l3 .svc__head .l3__tag { display: none; }
 }
 
-/* ===== home with the quote/demo intro (Dec 16) fitted into the system; compact voice card ===== */
-/* The intro and the business carousel no longer fit one fixed screen: the home page scrolls like every other
-   page, the intro is the first screen, the carousel the second. */
-@media (min-width: 1100px) and (min-height: 600px) {
-  html.at-home, .at-home body { height: auto; overflow: visible; overflow-x: clip; }
-  html.at-home { font-size: 18px; }
-  .at-home .hero { height: auto; display: block; padding: 0 0 4rem; }
-  .at-home #top.hero .buyer-intro { min-height: 100svh; padding-top: 6rem; padding-bottom: 2rem; margin-bottom: 0; align-content: center; }
-  .at-home #top.hero .buyer-intro h1 { font-size: clamp(2.6rem, 4.6vw, 4.4rem); line-height: 1.04; max-width: 12em; margin: 0; letter-spacing: -0.02em; }
-  .at-home .car__track { padding-top: 1.4rem; }
+/* ===== home "What do you need?" (Dec 17) in the site's system; menu shared by all pages; compact voice card ===== */
+/* menu: logo, plain links, language, one lime button; no bar behind it */
+#nav { position: absolute; inset: 0 0 auto; padding: 16px 0; }
+#nav .nav__bar { padding: 0; gap: clamp(8px, 2vw, 28px); border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
+#nav .logo { font: 650 17px/1.1 var(--f-body); letter-spacing: -0.04em; gap: 9px; }
+#nav .logo i { font: 800 21px/1 var(--f-display); width: 35px; height: 35px; background: var(--ink); border-radius: 11px; }
+#nav .logo span { display: inline; }
+#nav .logo em { font-style: normal; color: #a6a6a6; font-weight: 450; }
+#nav .nav__firm { box-shadow: none; color: inherit; }
+#nav .nav__links a { font-weight: 500; font-size: 15px; }
+#nav .btn { display: inline-flex; font: 600 14px/1.1 var(--f-body); min-height: 44px; background: var(--accent); padding: 0 20px; box-shadow: none; border: 0; color: #090909; white-space: nowrap; letter-spacing: -0.02em; }
+#nav .btn:hover { background: #f6ffbe; }
+.at-home #nav a[href="#/works"], .at-home #nav a[href="#services"] { display: none; }
+/* language: the loud pill switch on a wide screen, a small select where there is no room for it */
+#nav .lang { display: none; background: rgba(20, 20, 20, 0.85); border: 1px solid var(--line); }
+.locale { display: flex; align-items: center; position: relative; min-width: 50px; }
+.locale svg { width: 13px; height: 13px; pointer-events: none; position: absolute; right: 5px; }
+.locale select { width: 100%; height: 44px; appearance: none; background: none; border: 0; padding: 0 18px 0 7px; cursor: pointer; font: 550 14px/1.2 var(--f-body); color: #e1e1dc; }
+.locale option { background: #141414; color: var(--ink); }
+@media (min-width: 1051px) { #nav .lang { display: flex; } #nav .locale { display: none; } }
+@media (max-width: 1050px) { #nav .nav__links { display: none; } }
+@media (max-width: 800px) { #nav { padding: 10px 0; } #nav .logo em { display: none; } #nav .btn { padding: 0 16px; } }
+@media (max-width: 370px) {
+  #nav .logo i { width: 29px; height: 29px; font-size: 18px; border-radius: 9px; }
+  #nav .logo { font-size: 15px; gap: 5px; }
+  #nav .btn { padding: 0 13px; font-size: 13px; }
 }
-@media (min-width: 1500px) { html.at-home { font-size: 19.5px; } }
-@media (min-width: 1900px) { html.at-home { font-size: 21px; } }
-/* Less text: the terms line is said once, in the contact block. The lead is one calm paragraph. */
-#top .buyer-terms { display: none; }
-#top .buyer-lead { color: var(--muted); max-width: 34em; }
-#top .buyer-intro h1 { text-shadow: 0 0 2px #0a0a0a, 0 0 14px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.85); }
-/* buttons over the moving background keep a solid face, so lines never run through the label */
-#top .buyer-actions .btn--ghost { background: #121211; }
-.buyer-proof { border-color: var(--line); border-radius: var(--r-md); background: var(--card); }
-.buyer-proof__caption b { font-family: var(--f-display); font-weight: 700; font-size: 1.1rem; }
-#services .buyer-more { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.7rem, 3.2vw, 2.6rem); line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
-@media (max-width: 760px) {
-  /* phone first screen: headline, two buttons, then the picture. The paragraph is gone; the picture says it. */
-  #top.hero { padding-top: 6.6rem; }
-  #top .buyer-intro { gap: 1.1rem; margin-bottom: 2.5rem; }
-  #top .buyer-intro h1 { font-size: 2.2rem; line-height: 1.08; max-width: none; letter-spacing: -0.02em; margin-bottom: 0.3rem; }
-  #top .buyer-lead { display: none; }
-  #top .buyer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-  #top .buyer-actions .btn { justify-content: center; text-align: center; padding-inline: 0.6rem; min-height: 3.2rem; line-height: 1.15; }
-  #top .buyer-proof img { aspect-ratio: 8 / 5; }
-  #top .buyer-proof__caption { padding: 0.7rem 0.9rem; }
-  #top .buyer-proof__caption > span { display: none; }
-  /* menu: the long "Request a quote" label does not fit beside the language switch; the button keeps its icon */
-  .nav .nav__cta { width: 2.75rem; min-width: 2.75rem; padding: 0; justify-content: center; }
-  .nav .nav__cta > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* first screen: the question on the left over the moving scene, four service cards on the right.
+   Same parts as the service pages: serif titles, ring icons, thin-edged cards, round lime button. */
+html.at-home, html.at-home body { height: auto; overflow: visible; overflow-x: clip; }
+#top.hero { display: flex; flex-direction: column; justify-content: center; min-height: 100svh; height: auto; gap: 0; overflow: visible; padding: 7rem 0 5rem; }
+#top .directory { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; gap: clamp(1.5rem, 5vw, 5.5rem); text-align: left; }
+@media (min-width: 801px) { #top .directory-head { padding-top: 5.2rem; } }
+#top h1 { display: block; margin: 0; max-width: 100%; font-family: var(--f-display); font-weight: 800; font-size: clamp(3.6rem, 5.6vw, 5rem); line-height: 1; letter-spacing: -0.03em; color: var(--ink); text-wrap: initial; text-shadow: 0 0 2px #0a0a0a, 0 0 14px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.85); opacity: 1 !important; transform: none !important; }
+#top h1 em { font-style: normal; display: block; color: var(--accent); }
+.dir-footer { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; margin-top: 1.6rem; }
+.dir-footer > a, #top .dir-by summary { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: var(--r-full); background: #121211; font: 600 0.95rem/1.2 var(--f-body); color: var(--ink); cursor: pointer; list-style: none; transition: border-color 0.25s, color 0.25s; }
+#top .dir-by summary::-webkit-details-marker, #top .directory-list summary::-webkit-details-marker { display: none; }
+.dir-footer > a:hover, #top .dir-by summary:hover, #top .dir-by[open] summary { border-color: var(--accent); color: var(--accent); }
+.dir-footer .ico { width: 1rem; height: 1rem; transition: transform 0.25s var(--ease); }
+#top .dir-by[open] summary .ico { transform: rotate(180deg); }
+#top .dir-by[open] { flex-basis: 100%; }
+.dir-industries { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; margin-top: 0.5rem; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: rgba(14, 14, 14, 0.92); }
+.dir-industries a { display: flex; align-items: center; min-height: 2.75rem; font-size: 0.95rem; font-weight: 500; color: #d7d7d3; }
+.dir-industries a:hover { color: var(--accent); }
+
+#top .directory-list { display: grid; gap: 0.7rem; }
+#top .directory-list details { border: 1px solid var(--line); border-radius: var(--r-lg); background: rgba(14, 14, 14, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: border-color 0.3s, box-shadow 0.3s; }
+#top .directory-list details[open] { border-color: rgba(216, 255, 0, 0.55); box-shadow: 0 0 46px rgba(216, 255, 0, 0.1); }
+#top .directory-list summary { display: flex; align-items: center; gap: 1.1rem; padding: 0.9rem 1.1rem; cursor: pointer; list-style: none; font-family: var(--f-display); font-weight: 700; font-size: clamp(1.3rem, 2vw, 1.7rem); line-height: 1.1; letter-spacing: -0.02em; border-radius: var(--r-lg); }
+#top .directory-list summary > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+#top .directory-list summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#top .dir-art { width: 4rem; height: 4rem; flex: none; align-self: center; box-shadow: inset 0 0 0 1.5px rgba(216, 255, 0, 0.55), 0 0 0 6px rgba(255, 255, 255, 0.04); transition: transform 0.5s var(--ease); }
+#top .dir-art .ico { width: 1.8rem; height: 1.8rem; }
+.dir-go { flex: none; margin-left: auto; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; border: 1.5px solid #5a5a5a; color: #bdbdbd; transition: transform 0.3s var(--ease), background-color 0.25s, color 0.25s, border-color 0.25s; }
+.dir-go .ico { width: 1.25rem; height: 1.25rem; }
+@media (hover: hover) { #top .directory-list details:not([open]) summary:hover .dir-go { border-color: var(--accent); color: var(--accent); } #top .directory-list details:not([open]):hover { border-color: rgba(255, 255, 255, 0.34); } }
+#top details[open] .dir-go { transform: rotate(180deg); background: var(--accent); border-color: var(--accent); color: var(--on); }
+#top details[open] .dir-art { transform: scale(0.94); }
+.dir-links { display: grid; padding: 0 1.1rem 0.8rem 6.2rem; }
+.dir-links a { display: flex; align-items: center; gap: 0.7rem; min-height: 3rem; border-top: 1px solid rgba(255, 255, 255, 0.09); font-size: 1rem; font-weight: 500; color: var(--ink); transition: color 0.2s; }
+.dir-links a > span:first-child { margin-right: auto; }
+.dir-links a .ico { flex: none; width: 1.1rem; height: 1.1rem; color: #8c8c8c; transition: color 0.2s, transform 0.25s var(--ease); }
+.dir-links a:hover { color: var(--accent); }
+.dir-links a:hover .ico { color: var(--accent); transform: translate(2px, -2px); }
+.dir-amt { font-family: var(--f-display); font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--accent); white-space: nowrap; }
+.dir-amt span { font-family: var(--f-body); font-size: 0.82rem; font-weight: 600; letter-spacing: 0; color: #bdbdbd; }
+.dir-demo { font-style: normal; font-size: 0.78rem; font-weight: 600; white-space: nowrap; padding: 0.2rem 0.55rem; border-radius: var(--r-full); border: 1px solid rgba(216, 255, 0, 0.45); color: var(--accent); }
+#contact .buyer-contact { margin: 12px 0; color: #ddd; line-height: 1.5; max-width: 45ch; }
+#contact #pay[hidden] { display: none !important; }
+@media (max-width: 800px) {
+  #top.hero { justify-content: flex-start; padding: 5.6rem 0 6rem; }
+  #top .directory { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  #top .directory-head { display: contents; }
+  #top h1 { font-size: 2rem; line-height: 1.08; padding-bottom: 1.1rem; }
+  #top h1 em { display: inline; }
+  .dir-footer { order: 2; margin-top: 0.9rem; }
+  #top .directory-list { gap: 0.55rem; }
+  #top .directory-list details { border-radius: var(--r-md); }
+  #top .directory-list summary { gap: 0.8rem; padding: 0.7rem 0.8rem; font-size: 1.25rem; border-radius: var(--r-md); }
+  #top .dir-art { width: 3.1rem; height: 3.1rem; box-shadow: inset 0 0 0 1.5px rgba(216, 255, 0, 0.55); }
+  #top .dir-art .ico { width: 1.45rem; height: 1.45rem; }
+  .dir-go { width: 2.4rem; height: 2.4rem; }
+  .dir-links { padding: 0 0.8rem 0.5rem; }
+  .dir-industries { grid-template-columns: 1fr; }
 }
-@media (min-width: 761px) { .nav .nav__cta .ico { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dir-art, .dir-go, .dir-links a .ico { transition: none; } }
 
 /* Voice card: the answer is spoken, so the card is a short caption, not a letter. Three lines of the answer
    (a tap opens the rest), one row with the service and its price, two round controls on the right. */
@@ -2500,7 +2550,6 @@ html.voice-dock .fxfab-cue, html.voice-dock .masc-say { display: none !important
   .bot-dock { left: 0.75rem; width: auto; }
   html.voice-dock .bot-fab.masc { right: 0.9rem; bottom: 1rem; }
 }
-@media (min-width: 761px) and (max-width: 1099px) { #top.hero { padding-top: 8rem; } }
 /* contact on a phone: two messengers side by side, the email link as a plain line under them */
 @media (max-width: 760px) {
   #contact .msgs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }

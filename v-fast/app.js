@@ -791,6 +791,7 @@
     return "<span>" + t("pr.from") + "</span> <b>" + sv.amt + "</b>" + (sv.per ? "<span>" + t("pr.mos") + "</span>" : "");
   }
   function paintCards() {
+    $$("[data-amt]").forEach(function (el) { el.innerHTML = priceShort(el.dataset.amt); });
     $$("[data-c]").forEach(function (el) {
       var p = el.dataset.c.split("."), c = content(p[0], p[1]); el.textContent = c ? c.promise : ""; el.hidden = !c;
       var card = el.parentNode, pr = $(".cc__price", card);
