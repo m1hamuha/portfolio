@@ -1,18 +1,19 @@
-/* v-fast/mascot.js: the assistant as a small winged character instead of a round chat button.
-   It is the same #botFab button (same panel, same place, same dodging), with a character drawn inside.
-   - Scroll: it lags behind the page and flies back with quicker wing beats, so it follows the visitor.
+/* v-fast/mascot.js: the assistant as a living orb of light instead of a round chat button (owner's choice, Dec 2026:
+   no figure, a moving glowing ball). It is the same #botFab button (same panel, same place, same dodging).
+   - Scroll: it lags behind the page and floats back, so it follows the visitor.
    - Route change: it vanishes and reappears with a small flash (teleport).
    - Task page: when the order button comes into view, it flies next to it once and says where to order.
-   - Voice: listening lights the antenna, speaking moves the mouth (events from app.js, "vf:masc").
-   The figure is a stand-in; the 3D model made from the owner's picture replaces .masc__fig later.
-   Reduced motion: no flight, no flapping, no bobbing; the hint still shows next to the button. */
+   - Voice and chat (events from app.js, "vf:masc"): it opens up while listening, ripples while talking,
+     swirls while thinking, pulses when it offers a service. The shader is in orb.js; .masc__orb is the CSS orb
+     shown until it loads or without WebGL.
+   Reduced motion: no flight and no motion of its own; the hint still shows next to the button. */
 (function () {
   "use strict";
   var D = document, W = window, root = D.documentElement;
   var fab = D.getElementById("botFab");
   if (!fab || W.__masc) return;
   W.__masc = true;
-  var V3D = "a3627b37"; /* cache key of mascot3d.min.js */
+  var VORB = "7cb71ba1"; /* cache key of orb.js */
 
   var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reduced() { return !!(mq && mq.matches); }
@@ -23,20 +24,9 @@
   };
   function lang() { var l = (root.lang || "en").slice(0, 2).toLowerCase(); return SAY.pay[l] ? l : "en"; }
 
-  /* ---------- the figure (stand-in) ---------- */
+  /* ---------- the orb (CSS first, the shader replaces it) ---------- */
   fab.classList.add("masc");
-  fab.insertAdjacentHTML("beforeend",
-    '<svg class="masc__fig" viewBox="-50 -50 100 100" aria-hidden="true">' +
-      '<g class="masc__body">' +
-        '<path class="masc__w masc__w--l" d="M-16 -4 C-34 -22 -48 -14 -46 0 C-44 10 -30 12 -18 6 Z" />' +
-        '<path class="masc__w masc__w--r" d="M16 -4 C34 -22 48 -14 46 0 C44 10 30 12 18 6 Z" />' +
-        '<line class="masc__stem" x1="0" y1="-22" x2="0" y2="-31" />' +
-        '<circle class="masc__ant" cx="0" cy="-34" r="4" />' +
-        '<circle class="masc__head" cx="0" cy="0" r="22" />' +
-        '<g class="masc__eyes"><ellipse cx="-8" cy="-3" rx="3.4" ry="4.6" /><ellipse cx="8" cy="-3" rx="3.4" ry="4.6" /></g>' +
-        '<path class="masc__m" d="M-6 8 Q0 13 6 8" />' +
-      '</g>' +
-    '</svg>');
+  fab.insertAdjacentHTML("beforeend", '<span class="masc__fig masc__orb" aria-hidden="true"></span>');
   var say = D.createElement("div");
   say.className = "masc-say";
   say.hidden = true;
@@ -49,6 +39,10 @@
     if (d.type === "listen") { if (stage() && !!d.on !== fab.classList.contains("is-listen")) sfx(d.on ? "up" : "down"); fab.classList.toggle("is-listen", !!d.on); }
     if (d.type === "talk") fab.classList.toggle("is-talk", !!d.on);
     if (d.type === "babble") sfx("babble", d.on);
+    /* the orb: a pulse when a service is offered, and small gestures */
+    if (d.type === "dock") { if (d.on) { audioOn(); land(); clearTimeout(homeT); x = y = vx = vy = 0; fab.style.translate = ""; fab.classList.remove("off"); sfx("open"); } else { sfx("close"); fab.classList.remove("is-listen", "is-talk"); kick(); } }
+    if (d.type === "prop") { if (d.on) fab.dataset.prop = d.on; else delete fab.dataset.prop; }
+    if (/^(hello|joy|think|thinkEnd|shrug|nod)$/.test(d.type)) { try { fab.dispatchEvent(new CustomEvent("m3d", { detail: { g: d.type } })); } catch (er) {} }
   });
 
   /* ---------- sound: soft synthesized notes (no files), quiet, only after the visitor opened the assistant ---------- */
@@ -77,6 +71,7 @@
   /* ---------- the stage: while the assistant is open, the character sits in the middle and the talk happens around it ---------- */
   var box = D.getElementById("bot");
   function stage() { return root.classList.contains("masc-stage"); }
+  function docked() { return root.classList.contains("voice-dock"); } /* talking by voice right on the page: the orb stays in its corner */
   if (box) new MutationObserver(function () {
     var on = !box.hidden;
     if (on === stage()) return;
@@ -103,7 +98,7 @@
   }
   function step() {
     raf = 0;
-    if (stage()) { x = y = vx = vy = 0; fab.style.translate = ""; return; }
+    if (stage() || docked()) { x = y = vx = vy = 0; fab.style.translate = ""; return; }
     aim();
     vx = (vx + (tx - x) * 0.07) * 0.8;
     vy = (vy + (ty - y) * 0.07) * 0.8;
@@ -120,7 +115,7 @@
 
   W.addEventListener("scroll", function () {
     var dy = W.scrollY - lastY; lastY = W.scrollY;
-    if (stage()) return;
+    if (stage() || docked()) return;
     if (reduced() || target) { if (target) kick(); return; }
     /* the page carries it a little, then it flies back to its place */
     y = Math.max(-70, Math.min(70, y - dy * 0.35));
@@ -190,10 +185,10 @@
     var key = location.hash;
     io = new IntersectionObserver(function (es) {
       var e = es[es.length - 1];
-      if (!e.isIntersecting || pointed[key] || !D.getElementById("bot").hidden) return;
+      if (!e.isIntersecting || pointed[key] || !D.getElementById("bot").hidden || docked()) return;
       pointed[key] = true; io.disconnect(); io = null;
       setTimeout(function () {
-        if (!D.getElementById("bot").hidden) return;
+        if (!D.getElementById("bot").hidden || docked()) return;
         if (!reduced()) { target = btn; kick(); }
         show(SAY.pay[lang()], 3800);
       }, 500);
@@ -209,7 +204,7 @@
     if (done || !root.classList.contains("at-home")) return;
     homeT = setTimeout(function () {
       var card = D.querySelector("#work .cc.mid") || D.querySelector("#work .cc");
-      if (!card || !root.classList.contains("at-home") || !D.getElementById("bot").hidden || D.hidden) return;
+      if (!card || !root.classList.contains("at-home") || !D.getElementById("bot").hidden || D.hidden || docked()) return;
       try { sessionStorage.setItem("vf.masc.home", "1"); localStorage.setItem("vf.fx.fabCue", "1"); } catch (e) {}
       if (!reduced()) { target = card; kick(); }
       show(SAY.home[lang()], 4500);
@@ -233,15 +228,17 @@
   setTimeout(watchOrder, 800);
   homeHint();
 
-  /* ---------- the real character: 3D, loaded after the page is ready; the drawn figure stays if WebGL is missing ---------- */
+  /* ---------- the shader orb, loaded after the page is ready; the CSS orb stays if WebGL is missing ---------- */
   function load3d() {
     var c = navigator.connection;
     if (c && (c.saveData || /2g/.test(c.effectiveType || ""))) return;
-    import("./mascot3d.min.js?v=" + V3D).then(function (m) {
+    import("./orb.js?v=" + VORB).then(function (m) {
       var api = m.mount(fab, { reduced: reduced() });
       if (!api) return;
+      return api.ready.then(function () {
       fab.classList.add("has-gl");
       if (!reduced()) { x = Math.min(220, innerWidth * 0.3); y = -60; kick(); fab.classList.add("is-tp"); setTimeout(function () { fab.classList.remove("is-tp"); }, 700); }
+      });
     }).catch(function () {});
   }
   if (D.readyState === "complete") setTimeout(load3d, 300); else W.addEventListener("load", function () { setTimeout(load3d, 300); });

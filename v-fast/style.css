@@ -1711,41 +1711,22 @@ h1, h2, h3, .svc__h, .l3__line, .cc h3, .card h3 { letter-spacing: -0.012em; wor
 @media (min-width: 761px) and (max-width: 1024px) {
   .contact:has(> .form.is-closed) { grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
 }
-
-/* ===== assistant character (stand-in figure; the 3D model replaces .masc__fig later). Motion in mascot.js ===== */
+/* ===== assistant: a living orb of light (owner's choice). The shader is in orb.js; .masc__orb is the CSS orb before it loads or without WebGL. Motion in mascot.js ===== */
 .bot-fab.masc { background: transparent; border: 0; box-shadow: none; overflow: visible; color: var(--accent); }
 .bot-fab.masc > .ico { display: none; }
-.masc__fig { width: 210%; height: 210%; flex: none; overflow: visible; pointer-events: none; rotate: var(--tilt, 0deg); transition: rotate 0.25s ease; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65)); }
-.masc__body { animation: masc-bob 2.6s ease-in-out infinite; }
-.masc__head { fill: #141414; stroke: var(--accent); stroke-width: 2.5; }
-.masc__eyes ellipse { fill: var(--accent); transform-box: fill-box; transform-origin: center; animation: masc-blink 4.2s infinite; }
-.masc__m { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; transform-box: fill-box; transform-origin: center top; }
-.masc__stem { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
-.masc__ant { fill: #141414; stroke: var(--accent); stroke-width: 2; }
-.masc__w { fill: #1d1f14; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; transform-box: fill-box; animation: masc-flap var(--flap, 0.9s) ease-in-out infinite alternate; }
-.masc__w--l { transform-origin: 100% 50%; }
-.masc__w--r { transform-origin: 0% 50%; animation-name: masc-flap-r; }
+.masc__orb { width: 100%; height: 100%; flex: none; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 34% 30%, #fbffe6 0 8%, #d8ff00 28%, #2fe0a6 62%, #06302a 100%); box-shadow: 0 0 18px rgba(216, 255, 0, 0.55), 0 0 42px rgba(47, 224, 166, 0.3); animation: masc-breathe 3.2s ease-in-out infinite; }
+.masc.is-listen .masc__orb { animation-duration: 1.1s; box-shadow: 0 0 26px rgba(216, 255, 0, 0.8), 0 0 60px rgba(47, 224, 166, 0.45); }
+.masc.is-talk .masc__orb { animation: masc-breathe 0.35s ease-in-out infinite; }
 .bot-fab.masc:hover { transform: scale(1.08); }
-.bot-fab.masc.on .masc__fig { filter: drop-shadow(0 0 10px rgba(216, 255, 0, 0.35)); }
-.masc.is-listen .masc__ant { fill: var(--accent); animation: masc-pulse 0.9s ease-in-out infinite; }
-.masc.is-talk .masc__m { animation: masc-talk 0.16s ease-in-out infinite alternate; }
 .masc.is-tp .masc__fig { animation: masc-tp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-@keyframes masc-bob { 50% { transform: translateY(-3px); } }
-@keyframes masc-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
-@keyframes masc-flap { from { transform: rotate(16deg); } to { transform: rotate(-20deg); } }
-@keyframes masc-flap-r { from { transform: rotate(-16deg); } to { transform: rotate(20deg); } }
-@keyframes masc-pulse { 50% { opacity: 0.45; } }
-@keyframes masc-talk { from { transform: scaleY(1); } to { transform: scaleY(2.2); } }
-@keyframes masc-tp { 0% { opacity: 1; transform: scale(1); } 35% { opacity: 0; transform: scale(0.2); filter: drop-shadow(0 0 18px var(--accent)); } 60% { opacity: 0; transform: scale(0.2); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes masc-breathe { 50% { transform: scale(1.06); } }
+@keyframes masc-tp { 0% { opacity: 1; transform: scale(1); } 35% { opacity: 0; transform: scale(0.2); } 60% { opacity: 0; transform: scale(0.2); } 100% { opacity: 1; transform: scale(1); } }
 .masc-say { position: fixed; z-index: 51; max-width: min(16rem, calc(100vw - 1.5rem)); padding: 0.45rem 0.9rem; border: 1.5px solid var(--accent); border-radius: 999px; background: #141414; color: #f6f6f1; font-family: var(--f-body); font-weight: 600; font-size: 15px; line-height: 1.25; white-space: nowrap; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity 0.3s ease; }
 .masc-say[hidden] { display: none; }
 .masc-say.on { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .masc__body, .masc__w, .masc__eyes ellipse, .masc.is-listen .masc__ant, .masc.is-talk .masc__m, .masc.is-tp .masc__fig { animation: none; }
-  .masc__fig { transition: none; }
-}
-/* the 3D character (mascot3d.min.js) draws into a canvas larger than the button; the drawn figure hides then */
-.bot-fab.masc .masc__gl { position: absolute; left: 50%; top: 50%; width: 300%; height: 300%; translate: -50% -58%; pointer-events: none; rotate: var(--tilt, 0deg); transition: rotate 0.25s ease; }
+@media (prefers-reduced-motion: reduce) { .masc__orb, .masc.is-tp .masc__fig { animation: none; } }
+/* the shader orb draws into a canvas larger than the button (room for its glow); the CSS orb hides then */
+.bot-fab.masc .masc__gl { position: absolute; left: 50%; top: 50%; width: 200%; height: 200%; translate: -50% -50%; pointer-events: none; }
 .bot-fab.masc.has-gl .masc__fig { display: none; }
 .masc.is-tp .masc__gl { animation: masc-tp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .masc-say { white-space: normal; text-wrap: balance; border-radius: 1.1rem; }
@@ -1780,10 +1761,10 @@ html.masc-stage .bot__mic.on { box-shadow: 0 0 0 0 rgba(216, 255, 0, 0.6); anima
 /* the character itself: big, in the middle, above the dimmed page and the panel */
 html.masc-stage .bot-fab.masc { position: fixed; z-index: 60; left: 50%; right: auto; top: var(--stage-y); bottom: auto; width: 6.5rem; height: 6.5rem; translate: -50% -50% !important; opacity: 1; pointer-events: auto; transform: none; transition: none; }
 html.masc-stage .bot-fab.masc.off { opacity: 1; transform: none; pointer-events: auto; }
-html.masc-stage .bot-fab.masc .masc__fig { width: 160%; height: 160%; }
 html.masc-stage .masc-say { display: none; }
 @media (min-width: 761px) { html.masc-stage { --stage-y: clamp(13rem, 33vh, 19rem); } html.masc-stage .bot-fab.masc { width: 8rem; height: 8rem; } html.masc-stage .bot__log { padding-top: calc(var(--stage-y) + 4.5rem); } }
 @media (prefers-reduced-motion: reduce) { html.masc-stage .bot.fxfab-open, html.masc-stage .bot__mic.on { animation: none; } }
+
 /* language switch: easy to spot (lime ring, globe, lime current language), it also sets the assistant's language */
 .lang { align-items: center; border: 1px solid rgba(216, 255, 0, 0.55); box-shadow: 0 0 0 3px rgba(216, 255, 0, 0.08); }
 .lang::before {
@@ -1796,12 +1777,12 @@ html.masc-stage .masc-say { display: none; }
 @media (hover: hover) { .lang button[aria-pressed="false"]:hover { background: rgba(216, 255, 0, 0.14); color: var(--ink); } }
 @media (max-width: 430px) { .lang::before { width: 0.95rem; height: 0.95rem; margin: 0 0 0 0.3rem; } .lang button { min-width: 1.75rem; padding-inline: 0.2rem; } }
 @media (max-width: 380px) { .lang::before { display: none; } }
-.masc-say.is-muted { opacity: 0 !important; }
 
 /* several solutions to one pain: a compact grid like the first choices */
 .bot__opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.45rem; }
 .bot__opts .bot__go { min-width: 0; justify-content: space-between; padding: 0.65rem 0.7rem 0.65rem 0.85rem; gap: 0.35rem; font-size: 0.9rem; }
 button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.masc-say.is-muted { opacity: 0 !important; }
 /* opened steps on a phone: name above its text, so the text gets the full width instead of a narrow column */
 @media (max-width: 760px) {
   .l3steps.open li { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; row-gap: 0.2rem; align-items: start; }
@@ -2392,6 +2373,32 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 .pay__btn:hover { background: #ffd366; }
 .pay__n { color: var(--muted); line-height: 1.35; }
 
+/* ===== voice right on the page: a small card above the orb (app.js #botDock); the text chat opens only from "type instead" ===== */
+.bot-dock { position: fixed; z-index: 52; right: 1rem; bottom: 6rem; width: min(22rem, calc(100vw - 1.5rem)); display: flex; flex-direction: column; gap: 0.55rem; padding: 0.75rem; border: 1.5px solid rgba(216, 255, 0, 0.55); border-radius: 1.25rem; background: rgba(16, 16, 15, 0.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 16px 50px rgba(0, 0, 0, 0.55); color: #f6f6f1; font-family: var(--f-body); transform-origin: 100% 100%; animation: bot-dock-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.bot-dock[hidden] { display: none; }
+@keyframes bot-dock-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+.bot-dock__said { color: #a8a8a3; font-size: 0.92rem; font-style: italic; line-height: 1.3; }
+.bot-dock__said::before { content: "\201C"; } .bot-dock__said::after { content: "\201D"; }
+.bot-dock__reply { font-size: 1.02rem; font-weight: 600; line-height: 1.35; max-height: 9.5rem; overflow-y: auto; scrollbar-width: none; }
+.bot-dock__out { display: flex; flex-direction: column; gap: 0.4rem; }
+.bot-dock__out .bot__go { margin: 0; }
+.bot-dock__out .bot__price { margin: 0; font-size: 0.9rem; }
+.bot-dock [hidden] { display: none !important; }
+.bot-dock__bar { display: flex; align-items: center; gap: 0.5rem; }
+.bot-dock.has-text .bot-dock__bar { padding-top: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.bot-dock__st { flex: 1; min-width: 0; color: var(--accent); font-size: 0.92rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bot-dock.is-hot .bot-dock__st::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.45rem; border-radius: 50%; background: var(--accent); vertical-align: 0.08em; animation: masc-breathe 1s ease-in-out infinite; }
+.bot-dock__kb, .bot-dock__x { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 40px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: #1d1d1b; color: #f6f6f1; font: 600 0.9rem/1 var(--f-body); cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+.bot-dock__kb { padding: 0 0.85rem; }
+.bot-dock__kb svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bot-dock__x { width: 40px; padding: 0; }
+.bot-dock__x .ico { width: 1.1rem; height: 1.1rem; }
+.bot-dock__kb:hover, .bot-dock__x:hover { border-color: var(--accent); background: #262622; }
+@media (max-width: 760px) { .bot-dock { left: 0.75rem; right: 0.75rem; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .bot-dock, .bot-dock.is-hot .bot-dock__st::before { animation: none; } }
+html.voice-dock .bot-fab.masc { right: 1.5rem; bottom: 1.5rem; }
+html.voice-dock .fxfab-cue, html.voice-dock .masc-say { display: none !important; }
+@media (max-width: 420px) { .bot-dock__st { font-size: 0; } .bot-dock.is-hot .bot-dock__st::before { margin-right: 0; } }
 /* ===== one-system pass (Dec 2026): fewer elements, the same edges, sizes and greys on every page ===== */
 /* Before/after phone: the two pills already say which half this is, so the old header row keeps only the "Example" tag,
    once, in the middle of the pill row. */
@@ -2431,4 +2438,72 @@ button.bot__go { font: inherit; font-weight: 600; text-align: left; cursor: poin
 @media (max-width: 760px) {
   .firm-lad .firm-lad__s { width: 100%; }
   .l3 .svc__head .l3__tag { display: none; }
+}
+
+/* ===== home with the quote/demo intro (Dec 16) fitted into the system; compact voice card ===== */
+/* The intro and the business carousel no longer fit one fixed screen: the home page scrolls like every other
+   page, the intro is the first screen, the carousel the second. */
+@media (min-width: 1100px) and (min-height: 600px) {
+  html.at-home, .at-home body { height: auto; overflow: visible; overflow-x: clip; }
+  html.at-home { font-size: 18px; }
+  .at-home .hero { height: auto; display: block; padding: 0 0 4rem; }
+  .at-home #top.hero .buyer-intro { min-height: 100svh; padding-top: 6rem; padding-bottom: 2rem; margin-bottom: 0; align-content: center; }
+  .at-home #top.hero .buyer-intro h1 { font-size: clamp(2.6rem, 4.6vw, 4.4rem); line-height: 1.04; max-width: 12em; margin: 0; letter-spacing: -0.02em; }
+  .at-home .car__track { padding-top: 1.4rem; }
+}
+@media (min-width: 1500px) { html.at-home { font-size: 19.5px; } }
+@media (min-width: 1900px) { html.at-home { font-size: 21px; } }
+/* Less text: the terms line is said once, in the contact block. The lead is one calm paragraph. */
+#top .buyer-terms { display: none; }
+#top .buyer-lead { color: var(--muted); max-width: 34em; }
+#top .buyer-intro h1 { text-shadow: 0 0 2px #0a0a0a, 0 0 14px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.85); }
+/* buttons over the moving background keep a solid face, so lines never run through the label */
+#top .buyer-actions .btn--ghost { background: #121211; }
+.buyer-proof { border-color: var(--line); border-radius: var(--r-md); background: var(--card); }
+.buyer-proof__caption b { font-family: var(--f-display); font-weight: 700; font-size: 1.1rem; }
+#services .buyer-more { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.7rem, 3.2vw, 2.6rem); line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+@media (max-width: 760px) {
+  /* phone first screen: headline, two buttons, then the picture. The paragraph is gone; the picture says it. */
+  #top.hero { padding-top: 6.6rem; }
+  #top .buyer-intro { gap: 1.1rem; margin-bottom: 2.5rem; }
+  #top .buyer-intro h1 { font-size: 2.2rem; line-height: 1.08; max-width: none; letter-spacing: -0.02em; margin-bottom: 0.3rem; }
+  #top .buyer-lead { display: none; }
+  #top .buyer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  #top .buyer-actions .btn { justify-content: center; text-align: center; padding-inline: 0.6rem; min-height: 3.2rem; line-height: 1.15; }
+  #top .buyer-proof img { aspect-ratio: 8 / 5; }
+  #top .buyer-proof__caption { padding: 0.7rem 0.9rem; }
+  #top .buyer-proof__caption > span { display: none; }
+  /* menu: the long "Request a quote" label does not fit beside the language switch; the button keeps its icon */
+  .nav .nav__cta { width: 2.75rem; min-width: 2.75rem; padding: 0; justify-content: center; }
+  .nav .nav__cta > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 761px) { .nav .nav__cta .ico { display: none; } }
+
+/* Voice card: the answer is spoken, so the card is a short caption, not a letter. Three lines of the answer
+   (a tap opens the rest), one row with the service and its price, two round controls on the right. */
+.bot-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.6rem; align-items: center; padding: 0.7rem 0.7rem 0.7rem 0.9rem; border-width: 1px; border-color: rgba(216, 255, 0, 0.45); border-radius: var(--r-md); }
+.bot-dock__said { display: none; }
+.bot-dock__reply { grid-column: 1; max-height: none; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 0.95rem; font-weight: 500; line-height: 1.35; cursor: pointer; }
+.bot-dock__reply.is-open { -webkit-line-clamp: 12; }
+.bot-dock__out { grid-column: 1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; }
+.bot-dock__out .bot__go { padding: 0.45rem 0.8rem; border-radius: var(--r-full); font-size: 0.9rem; border-width: 1px; }
+.bot-dock__out .bot__price { font-size: 1rem; }
+.bot-dock__bar { grid-column: 2; grid-row: 1 / span 2; align-self: start; gap: 0.35rem; }
+.bot-dock.has-text .bot-dock__bar { padding-top: 0; border-top: 0; flex-direction: column; }
+.bot-dock.has-text .bot-dock__st { display: none; }
+.bot-dock:not(.has-text) { grid-template-columns: minmax(0, 1fr); }
+.bot-dock:not(.has-text) .bot-dock__bar { grid-column: 1; grid-row: auto; }
+.bot-dock__kb { width: 40px; padding: 0; }
+.bot-dock__kb > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bot-dock__st { font-size: 0.92rem !important; }
+@media (max-width: 760px) {
+  .bot-dock { left: 0.75rem; width: auto; }
+  html.voice-dock .bot-fab.masc { right: 0.9rem; bottom: 1rem; }
+}
+@media (min-width: 761px) and (max-width: 1099px) { #top.hero { padding-top: 8rem; } }
+/* contact on a phone: two messengers side by side, the email link as a plain line under them */
+@media (max-width: 760px) {
+  #contact .msgs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  #contact .msgs .btn { width: auto; min-width: 0; justify-content: center; padding-inline: 0.6rem; }
+  #contact .msgs .btn--ghost { grid-column: 1 / -1; order: 3; min-height: 2.75rem; border: 0; background: none; box-shadow: none; color: var(--accent); font-weight: 600; justify-content: flex-start; padding: 0; }
 }

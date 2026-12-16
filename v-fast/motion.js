@@ -23,20 +23,21 @@
          and on a business page the camera flies to that business's node */
       var NICHES = ["salon", "cafe", "shop", "trades", "fitness", "clinic", "cleaning", "office", "other"];
       var bg = document.getElementById("gl");
+      var HOME = 0.5; /* the home screen now has text and a picture over the scene */
       function dim(v) { bg.style.setProperty("--gl", String(v)); }
       function sync() {
         var h = location.hash, nm = h.match(/^#\/for\/([a-z]+)/), sv = /^#\/[a-z]+$/.test(h);
         if (nm) { scene.focus(NICHES.indexOf(nm[1])); dim(/\/for\/[a-z]+\/[a-z]+/.test(h) ? 0.14 : 0.45); }
         else if (sv) { scene.focus(-1); dim(0.18); }
         else if (h === "#contact") { scene.focus(-1); dim(0.18); }
-        else { scene.focus(-1); dim(1); }
+        else { scene.focus(-1); dim(HOME); }
       }
       window.addEventListener("hashchange", sync);
       sync();
       if (hasGsap) {
         window.ScrollTrigger.create({
           trigger: ".hero", start: "top top", end: "bottom top", scrub: true,
-          onUpdate: function (s) { scene.setProgress(s.progress); if (!/^#\//.test(location.hash)) dim(1 - s.progress * 0.65); },
+          onUpdate: function (s) { scene.setProgress(s.progress); if (!/^#\//.test(location.hash)) dim(HOME * (1 - s.progress * 0.65)); },
         });
       }
     }).catch(function () {});
