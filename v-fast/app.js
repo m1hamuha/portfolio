@@ -792,6 +792,7 @@
     return "<span>" + t("pr.from") + "</span> <b>" + sv.amt + "</b>" + (sv.per ? "<span>" + t("pr.mos") + "</span>" : "");
   }
   function paintCards() {
+    $$("[data-amt]").forEach(function (el) { el.innerHTML = priceShort(el.dataset.amt); });
     $$("[data-c]").forEach(function (el) {
       var p = el.dataset.c.split("."), c = content(p[0], p[1]); el.textContent = c ? c.promise : ""; el.hidden = !c;
       var card = el.parentNode, pr = $(".cc__price", card);
@@ -1333,7 +1334,7 @@
     var dSaid = $(".bot-dock__said", dock), dReply = $(".bot-dock__reply", dock), dOut = $(".bot-dock__out", dock), dSt = $(".bot-dock__st", dock), dKb = $(".bot-dock__kb", dock), dX = $(".bot-dock__x", dock);
     function dockText() { dKb.lastChild.textContent = t("bot.type"); dX.setAttribute("aria-label", t("bot.end")); dX.title = t("bot.end"); dockState(); }
     /* the card sits right above the orb, wherever the orb's corner is on this page */
-    function dockPlace() { if (!docked) return; var r = fab.getBoundingClientRect(); dock.style.bottom = Math.max(8, Math.round(innerHeight - r.top + 14)) + "px"; if (innerWidth > 760) dock.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px"; else dock.style.right = ""; }
+    function dockPlace() { if (!docked) return; var r = fab.getBoundingClientRect(); if (innerWidth > 760) { dock.style.bottom = Math.max(8, Math.round(innerHeight - r.top + 14)) + "px"; dock.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px"; } else { /* phone: a low bar beside the orb, never over it */ dock.style.bottom = Math.max(8, Math.round(innerHeight - r.bottom)) + "px"; dock.style.right = Math.max(8, Math.round(innerWidth - r.left + 10)) + "px"; } }
     addEventListener("resize", dockPlace);
     function dockState() { dockPlace(); dSt.textContent = fab.classList.contains("is-talk") ? "" : hot ? t("bot.listen") : ""; dock.classList.toggle("is-hot", hot); }
     /* the card mirrors the current turn of the chat log: what the visitor said, the answer, links and price */
@@ -1344,7 +1345,7 @@
       var turn = kids.slice(u + 1), lastU = u >= 0 ? kids[u] : null, b = turn.filter(function (k) { return k.classList.contains("bub--b") && !k.classList.contains("bub--t"); }).pop();
       dSaid.textContent = lastU ? lastU.textContent : ""; dSaid.hidden = !lastU;
       var thinking = turn.some(function (k) { return k.classList.contains("bub--t"); });
-      dReply.textContent = b ? b.textContent : thinking ? "…" : ""; dReply.hidden = !b && !thinking;
+      var rt0 = b ? b.textContent : thinking ? "…" : ""; if (dReply.textContent !== rt0) { dReply.textContent = rt0; dReply.classList.remove("is-open"); } dReply.hidden = !b && !thinking;
       dOut.innerHTML = "";
       turn.forEach(function (k) {
         if (k.matches("a.bot__go, .bot__price") || k.querySelector && k.querySelector("a.bot__go")) {
@@ -1365,6 +1366,7 @@
     function startDock() { docked = true; dock.hidden = false; document.documentElement.classList.add("voice-dock"); masc("dock", true); dockText(); dockSync(); fab.setAttribute("aria-expanded", "true"); if (!hot) listen(); }
     function endDock() { if (!docked) return; docked = false; dock.hidden = true; document.documentElement.classList.remove("voice-dock"); masc("dock", false); voiceMode = false; hush(); stopMic(); masc("prop", ""); if (box.hidden) fab.setAttribute("aria-expanded", "false"); }
     function toText() { var wasDock = docked; endDock(); open(); if (wasDock) setTimeout(function () { inp.focus(); }, 60); }
+    dReply.addEventListener("click", function () { dReply.classList.toggle("is-open"); }); /* three lines by default; a tap shows the whole answer */
     dKb.addEventListener("click", toText);
     dX.addEventListener("click", endDock);
     window.addEventListener("vf:lang", function () { if (docked) dockText(); });
