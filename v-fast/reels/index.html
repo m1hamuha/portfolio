@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short-form video · Mykhailo Kostin</title>
+<meta name="theme-color" content="#0c0c0c">
+<meta name="description" content="Two original vertical edits: a product ad for a café and an animated science explainer.">
+<link rel="icon" href="../favicon.svg">
+<style>
+@font-face{font-family:Golos;src:url(../fonts/golos-text-latin-wght-normal.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Golos;src:url(../fonts/golos-text-cyrillic-wght-normal.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0400-045F,U+0490-0491}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--acid:#d8ff00;--line:#343434;--muted:#bcbcb8}
+body{margin:0 auto;width:min(100% - 36px,1100px);font:500 16px/1.35 Golos,system-ui,sans-serif;color:#f6f6f1;background:#0c0c0c}
+a{color:inherit;text-decoration:none}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+nav,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0}
+nav{border-bottom:1px solid var(--line);font-size:14px}
+nav a,.cta{display:inline-flex;align-items:center;min-height:44px;gap:8px}
+nav a:hover,summary:hover{color:var(--acid)}
+.cta{border-radius:100px;padding:8px 18px;font-weight:650;background:var(--acid);color:#0c0c0c}
+.cta:hover{background:#fff}
+main{padding:clamp(28px,6svh,78px) 0;display:grid;gap:clamp(22px,4vw,48px);grid-template-columns:0.72fr 1.28fr;align-items:center}
+h1{font-size:clamp(40px,5vw,71px);line-height:1.04;letter-spacing:-.055em;font-weight:660;margin:0 0 16px;text-wrap:balance}
+p{margin:0;color:var(--muted);max-width:31ch;font-size:15px;line-height:1.55;font-weight:400}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,24px)}
+article{min-width:0}
+.play{position:relative;display:block;border-radius:clamp(11px,1.4vw,19px);overflow:hidden;background:#222}
+.play img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
+.time{position:absolute;display:flex;align-items:center;gap:7px;bottom:10px;left:10px;border-radius:100px;color:#fff;background:#070707da;padding:8px 12px;font:600 13px/1 Golos,system-ui}
+.time:before{content:'';border-block:5px solid transparent;border-left:8px solid currentColor}
+.play:hover .time{background:var(--acid);color:#000}
+h2{font-size:clamp(16px,1.55vw,22px);font-weight:590;line-height:1.14;letter-spacing:-.03em;margin:15px 0 5px}
+article p{font-size:14px}
+footer{border-top:1px solid var(--line);font-size:13px;font-weight:400;color:var(--muted);align-items:flex-start}
+summary{cursor:pointer;padding:12px 0}
+details p{max-width:65ch;font-size:13px;margin:0 0 10px}
+footer>span{display:block;white-space:nowrap;padding:12px 0}
+details a{text-decoration:underline;text-underline-offset:3px}
+dialog{background:transparent;color:inherit;padding:0;max-width:100%;max-height:100%;border:0;overflow:visible}
+dialog::backdrop{background:#050505f5}
+html:has(dialog[open]){overflow:hidden}
+dialog header{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+button{color:inherit;background:none;border:0;cursor:pointer;width:46px;height:46px;font-size:29px;line-height:1}
+video{display:block;width:min(95vw,calc((100svh - 68px)*9/16));max-height:calc(100svh - 68px);aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:14px}
+@media(max-width:850px){main{grid-template-columns:1fr}h1{font-size:clamp(35px,8.4vw,60px);margin-bottom:8px}p{max-width:46ch}body{max-width:600px}article p{font-size:13px}nav{padding:10px 0}main{padding:30px 0}footer{flex-wrap:wrap;gap:0 16px}}
+@media(max-width:360px){body{width:calc(100% - 28px)}nav{font-size:13px}.cta{padding-inline:13px}h2{font-size:15px}.time{left:6px;bottom:6px;font-size:12px}}
+</style>
+</head>
+<body>
+<nav><a href="../#top"><span aria-hidden="true">←</span> <span data-t="0">All services</span></a><a href="../#contact" class="cta" data-t="1">Discuss a video</a></nav>
+<main>
+<header><h1 data-t="2">Reels &amp; Shorts</h1><p data-t="3">Two original edits in vertical format.</p></header>
+<section>
+<article id="citrus-fizz"><a class="play" href="./citrus-fizz.mp4"><img src="./citrus-fizz.jpg" width="1080" height="1920" alt="Citrus Fizz"><span class="time">0:16</span></a><h2 data-t="4">Café ad</h2><p data-t="5">Product shots cut to an original beat.</p></article>
+<article id="hammer-feather"><a class="play" href="./hammer-feather.mp4"><img src="./hammer-feather.webp" width="720" height="1280" alt="Hammer or Feather?"><span class="time">0:21</span></a><h2 data-t="6">Science explainer</h2><p data-t="7">Animation, narration and captions.</p></article>
+</section>
+</main>
+<footer><details><summary data-t="8">Production notes</summary><p data-t="9">Citrus Fizz is an ad for a fictional café. Visuals from my generated sample set, original music and sound design.</p><p data-t="10">Hammer or Feather? is an original 2D animation with a synthetic English voice. No NASA footage or audio.</p><a href="https://science.nasa.gov/resource/the-apollo-15-hammer-feather-drop-2/" target="_blank" rel="noopener noreferrer">NASA · Apollo 15 ↗</a></details><span>Mykhailo Kostin</span></footer>
+<dialog aria-labelledby="name"><header><b id="name"></b><button type="button" aria-label="Close">×</button></header><video playsinline controls preload="none"></video></dialog>
+<script>
+const copy={
+ru:['Все услуги','Обсудить ролик','Короткие видео','Два примера монтажа для Reels и Shorts.','Реклама кафе','Монтаж под специально написанный бит.','Научный ролик','Анимация, озвучка и субтитры.','Как сделано','Citrus Fizz — реклама вымышленного кафе. Для монтажа я взял сгенерированные кадры из своего портфолио, написал музыку и добавил звуки.','Hammer or Feather? — авторская 2D-анимация с синтезированной английской озвучкой. Без видео и звука NASA.','Закрыть'],
+uk:['Усі послуги','Обговорити ролик','Короткі відео','Два приклади монтажу для Reels і Shorts.','Реклама кафе','Монтаж під спеціально написаний біт.','Наукове відео','Анімація, озвучення й субтитри.','Як створено','Citrus Fizz — реклама вигаданого кафе. Згенеровані кадри з власного портфоліо, авторська музика та звукові ефекти.','Hammer or Feather? — авторська 2D-анімація із синтезованим англійським голосом. Без відео чи аудіо NASA.','Закрити'],
+de:['Alle Leistungen','Video anfragen','Kurzvideos','Zwei Beispielvideos für Reels und Shorts.','Café-Werbung','Produktszenen im Takt der eigens komponierten Musik.','Erklärvideo','Animation mit Sprecherstimme und Untertiteln.','Zur Produktion','Citrus Fizz ist ein Werbespot für ein fiktives Café. Generierte Bilder aus meinem Portfolio, eigene Musik und Sounddesign.','Hammer or Feather? ist eine eigene 2D-Animation mit synthetischer englischer Stimme. Keine Bild- oder Tonaufnahmen der NASA.','Schließen']
+};
+const pref=new URLSearchParams(location.search).get('lang')||navigator.language.split('-')[0];
+const lang=Object.hasOwn(copy,pref)?pref:'en';
+document.documentElement.lang=lang;
+if(lang!=='en'){
+ document.querySelectorAll('[data-t]').forEach(n=>n.textContent=copy[lang][n.dataset.t]);
+ document.querySelector('button').ariaLabel=copy[lang][11];
+ document.title=copy[lang][2]+' · Mykhailo Kostin';
+}
+document.querySelectorAll('nav a').forEach(a=>a.search='?lang='+lang);
+const box=document.querySelector('dialog'),player=box.querySelector('video');
+for(const a of document.querySelectorAll('.play')){
+ a.addEventListener('click',e=>{
+  if(!box.showModal||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();box.querySelector('b').textContent=a.querySelector('img').alt;player.poster=a.querySelector('img').src;
+  player.src=a.href;box.showModal();player.play().catch(()=>{});
+ });
+}
+box.querySelector('button').onclick=()=>box.close();
+box.addEventListener('close',()=>{player.pause();player.removeAttribute('src');player.load()});
+box.addEventListener('click',e=>{if(e.target===box)box.close()});
+</script>
+</body></html>
