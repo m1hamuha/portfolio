@@ -2556,3 +2556,14 @@ html.at-home, html.at-home body { height: auto; overflow: visible; overflow-x: c
   #contact .msgs .btn { width: auto; min-width: 0; justify-content: center; padding-inline: 0.6rem; }
   #contact .msgs .btn--ghost { grid-column: 1 / -1; order: 3; min-height: 2.75rem; border: 0; background: none; box-shadow: none; color: var(--accent); font-weight: 600; justify-content: flex-start; padding: 0; }
 }
+
+/* phone, home screen: the orb fills the empty bottom of the first screen (big, centred, still the assistant button).
+   Not while the stage or the voice card is open: those place it themselves. */
+@media (max-width: 760px) and (min-height: 760px) { /* shorter phones have no empty bottom: the small corner orb stays */
+  html.at-home:not(.masc-stage):not(.voice-dock) .bot-fab.masc {
+    --orb: min(54vw, calc(100svh - 640px), 15rem);
+    width: var(--orb); height: var(--orb);
+    right: auto; left: 50%; margin-left: calc(var(--orb) / -2);
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
+}
