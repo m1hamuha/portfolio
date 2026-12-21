@@ -173,7 +173,7 @@
     clearTimeout(holdT); target = null; fab.classList.remove("is-point");
     say.classList.remove("on");
     setTimeout(function () { if (!say.classList.contains("on")) say.hidden = true; }, 300);
-    kick();
+    kick(); fitSoon();
   }
 
   /* ---------- task page: point at the order button once per visit of that page ---------- */
@@ -204,13 +204,59 @@
     if (done || !root.classList.contains("at-home")) return;
     homeT = setTimeout(function () {
       var card = D.querySelector("#work .cc.mid") || D.querySelector("#work .cc");
-      if (!card || !root.classList.contains("at-home") || !D.getElementById("bot").hidden || D.hidden || docked()) return;
+      if (!card || !root.classList.contains("at-home") || !D.getElementById("bot").hidden || D.hidden || docked() || bigOn) return; /* a big orb is already in plain sight: no flight over the headline */
       try { sessionStorage.setItem("vf.masc.home", "1"); localStorage.setItem("vf.fx.fabCue", "1"); } catch (e) {}
       if (!reduced()) { target = card; kick(); }
       show(SAY.home[lang()], 4500);
     }, 4000);
   }
   ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) { W.addEventListener(ev, function () { if (homeT && !target) homeHint(); }, { passive: true }); });
+
+  /* ---------- phone, home: the orb fills the empty bottom of the first screen ----------
+     It measures the free band under the business list (the list grows when a business is opened) and takes the whole
+     band: the ball plus its glow (about 1.6 ball widths across) sit inside it, so nothing is covered and nothing is cut
+     off at the screen edge. The size comes out of the free room: no room (short phone, a business opened, the assistant
+     open) means the small corner orb. CSS for it: html.orb-big in style.css (--orb-d, --orb-b are set here). */
+  var bigMq = W.matchMedia ? W.matchMedia("(max-width: 760px)") : null, bigOn = false, bigInit = true, bigRaf = 0, bigT = 0, sab = null;
+  function safeBottom() { /* the home-bar strip of a phone in app mode, 0 elsewhere */
+    if (!sab) { sab = D.createElement("div"); sab.setAttribute("aria-hidden", "true"); sab.style.cssText = "position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none"; D.body.appendChild(sab); }
+    return sab.offsetHeight;
+  }
+  function bigSize() {
+    var list = D.getElementById("services");
+    if (!bigMq || !bigMq.matches || !list || !root.classList.contains("at-home") || stage() || docked() || target) return null;
+    /* measured as if the page were not scrolled: scrolling only moves the cards up, never into the orb */
+    var top = list.getBoundingClientRect().bottom + W.scrollY + 4, low = innerHeight - safeBottom() - 8, band = low - top;
+    var d = Math.min(band / 1.6, innerWidth * 0.58, 260);
+    return d >= 96 ? { d: d, b: innerHeight - ((top + low) / 2 + d / 2) } : null;
+  }
+  function paintBig(s) { root.style.setProperty("--orb-d", s.d.toFixed(1) + "px"); root.style.setProperty("--orb-b", s.b.toFixed(1) + "px"); }
+  function flipBig(s) {
+    bigOn = !!s; root.classList.toggle("orb-big", bigOn);
+    if (s) paintBig(s); else { root.style.removeProperty("--orb-d"); root.style.removeProperty("--orb-b"); }
+  }
+  function fitBig() {
+    bigRaf = 0;
+    var s = bigSize();
+    if (!!s === bigOn) { if (s) paintBig(s); return; }
+    flipBig(s);
+    /* the switch is instant (the cards jump too); the orb pops in at its new place, except while loading or while
+       another teleport already hides the change */
+    if (bigInit || reduced() || fab.classList.contains("is-tp")) return;
+    fab.classList.remove("is-in"); void fab.offsetWidth; fab.classList.add("is-in");
+    clearTimeout(bigT); bigT = setTimeout(function () { fab.classList.remove("is-in"); }, 600);
+  }
+  function fitSoon() { if (!bigRaf) bigRaf = requestAnimationFrame(fitBig); }
+  W.addEventListener("resize", fitSoon);
+  W.addEventListener("load", fitSoon);
+  W.addEventListener("vf:lang", fitSoon);
+  W.addEventListener("vf:route", fitSoon);
+  if (bigMq && bigMq.addEventListener) bigMq.addEventListener("change", fitSoon);
+  new MutationObserver(fitSoon).observe(root, { attributes: true, attributeFilter: ["class"] });
+  if (D.getElementById("services") && "ResizeObserver" in W) new ResizeObserver(fitSoon).observe(D.getElementById("services"));
+  if (D.fonts && D.fonts.ready) D.fonts.ready.then(fitSoon);
+  fitBig();
+  setTimeout(function () { bigInit = false; }, 2500);
 
   /* ---------- route change: teleport ---------- */
   function teleport() {
