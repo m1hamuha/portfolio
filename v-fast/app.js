@@ -814,8 +814,10 @@
     if (!l3ctx) return;
     var n = l3ctx[0], sid = l3ctx[1], row = (F.niches[n] || []).filter(function (x) { return x[0] === sid; })[0], sv = F.sv[sid];
     if (!row || !sv) return;
-    $("#l3nb").textContent = t("n." + n);
-    $("#l3back").setAttribute("href", "#/for/" + n);
+    /* came here from the assistant's answer: Back returns to that conversation, not to a list of services */
+    var rb = window.vfBotReturn && window.vfBotReturn.to === location.hash ? window.vfBotReturn : null;
+    $("#l3nb").textContent = rb ? t("l3.backTalk") : t("n." + n);
+    $("#l3back").setAttribute("href", rb ? rb.from : "#/for/" + n);
     $("#l3ico").innerHTML = svg(sv.icon);
     $("#l3h").textContent = t("sv." + sid + ".h");
     var c = content(n, sid);
@@ -905,6 +907,19 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
   function cells(line) { return String(line || "").split(/\s+·\s+/); }
+  function photo(src, alt, fresh) {
+    var f = el("div", "mk-img mk-photo" + (fresh ? "" : " old")), im = document.createElement("img");
+    im.src = src; im.alt = alt || ""; im.loading = "lazy"; im.decoding = "async"; im.width = 640; im.height = 480;
+    f.appendChild(im); return f;
+  }
+  /* photos for the post mock-ups, by business and service (free-licence pictures, see img/photo-credits.txt) */
+  var PHOTOS = {
+    "salon/social": "Kate Brady, CC BY 2.0", "salon/content": "Theknowhau, CC BY-SA 4.0",
+    "cafe/social": "MOs810, CC BY-SA 4.0", "cafe/content": "Calliopejen1, CC BY-SA 3.0",
+    "shop/social": "Garry Knight, CC BY 2.0", "shop/content": "Nicole Qowens, CC BY-SA 4.0",
+    "fitness/social": "Nenad Stojkovic, CC BY 2.0", "fitness/content": "Scott Webb, CC0",
+    "other/social": "Kenneth C. Zirkel, CC BY-SA 4.0", "other/content": "anna Hanks, CC BY 2.0"
+  };
   var DRAW = {
     chat: function (v, after) {
       var w = el("div", "mk-chat");
@@ -929,8 +944,14 @@
     post: function (v, after) {
       var w = el("div", "mk-card mk-post");
       add(w, add(el("div", "mk-rhead"), el("i", "mk-ava", (v.who || "?").charAt(0)), el("b", "", v.who)));
-      if (!after) add(w, el("div", "mk-img old", v.b1), el("p", "mk-muted", v.b2));
-      else add(w, el("div", "mk-img", v.a1), el("p", "", v.a2), el("small", "mk-when", v.a3));
+      /* a real photo where there is one (same picture: dim and old before, bright after); the words that
+         described the picture are its alt text, not a label painted on a grey box */
+      var ph = v.photo ? photo(v.photo, after ? v.a1 : v.b1, after) : null;
+      if (!after) {
+        var dt = String(v.b1 || "").split(":").slice(1).join(":").trim();
+        if (ph && /\d/.test(dt)) add(ph, el("span", "mk-date", dt));
+        add(w, ph || el("div", "mk-img old", v.b1), el("p", "mk-muted", v.b2));
+      } else { if (ph && v.credit) add(ph, el("span", "mk-credit", "© " + v.credit)); add(w, ph || el("div", "mk-img", v.a1), el("p", "", v.a2), el("small", "mk-when", v.a3)); }
       return w;
     },
     listing: function (v, after) {
@@ -962,6 +983,8 @@
     if (!lb) return null;
     lb = lb.charAt(0).toUpperCase() + lb.slice(1);
     /* the clock only beside a time or a span of days (a digit); a plain phrase stands without it */
+    /* only a real moment (a time or a date) is shown: phrases like "the same page" were words for words' sake */
+    if (!/\d/.test(lb)) return null;
     var e = el("p", "scr__time"); if (/\d/.test(lb)) e.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-clock" /></svg>';
     add(e, el("span", "", lb)); return e;
   }
@@ -979,6 +1002,8 @@
       var sid = l3ctx ? l3ctx[1] : "", hd = t("sc.t.s." + sid) || t("sc.t." + type);
       /* the "without me" half has not got the service yet: its title says it is today's picture */
       $("#scLabelB").textContent = t("sc.now") || hd; $("#scLabelA").textContent = hd;
+      var pk = l3ctx ? l3ctx[0] + "/" + l3ctx[1] : "";
+      if (type === "post" && PHOTOS[pk]) { v = Object.assign({}, v, { photo: "img/post-" + pk.replace("/", "-") + ".webp", credit: PHOTOS[pk] }); }
       B.appendChild(DRAW[type](v, false)); A.appendChild(DRAW[type](v, true));
       $("#scLoss").textContent = v.loss || scene.before.note; $("#scGain").textContent = v.gain || scene.after.note;
     } else {
@@ -990,8 +1015,9 @@
     /* one plain sentence on top of each half says what the screen shows, so the mock-up below reads without guessing */
     function cap(c, lb, side) { c = String(c || "").trim(); lb = String(lb || "").trim(); var pre = t(side === "a" ? "sc.after" : "sc.before"); if (pre && lb.toLowerCase().indexOf(pre.toLowerCase() + ":") === 0) lb = lb.slice(pre.length + 1).trim(); if (lb && c.toLowerCase().indexOf(lb.toLowerCase()) === 0) c = c.slice(lb.length).replace(/^[\s.,:;—-]+/, ""); return c ? c.charAt(0).toUpperCase() + c.slice(1) : ""; }
     var cB = v && scene.before.label ? cap(v.capB, scene.before.label, "b") : "", cA = v && scene.after.label ? cap(v.capA, scene.after.label, "a") : "";
-    if (cB) B.insertBefore(el("p", "scr__cap", cB), B.firstChild);
-    if (cA) A.insertBefore(el("p", "scr__cap", cA), A.firstChild);
+    /* misha (Dec 2026): less text, the picture speaks. The sentence on top stays only for screen readers */
+    if (cB) B.insertBefore(el("p", "scr__cap sr-only", cB), B.firstChild);
+    if (cA) A.insertBefore(el("p", "scr__cap sr-only", cA), A.firstChild);
     $("#scLoss").hidden = !$("#scLoss").textContent; $("#scGain").hidden = !$("#scGain").textContent;
     stopNudge();
     /* a repaint (language switch) keeps the handle where it was */
@@ -1179,7 +1205,7 @@
       a.innerHTML = "<span></span>" + '<svg class="ico"><use href="#i-arrow" /></svg>';
       if (typeof label === "function") { a._re = function () { a.firstChild.textContent = label(); }; a._re(); } else a.firstChild.textContent = label;
       if (order) a.dataset.order = order;
-      a.addEventListener("click", function () { close(); });
+      a.addEventListener("click", function () { remember(href); close(); });
       log.appendChild(a); log.scrollTop = log.scrollHeight;
     }
     /* a task link goes to the page of the visitor's own business, with the same price line as on that page */
@@ -1191,7 +1217,19 @@
     function priceLine(sid) { var d = document.createElement("div"); d.className = "bot__price"; d.innerHTML = priceHtml(sid); d._re = function () { d.innerHTML = priceHtml(sid); }; if (d.innerHTML) { log.appendChild(d); log.scrollTop = log.scrollHeight; } masc("prop", sid); }
     /* the first question is about the visitor's pain, and each answer is a solution to that pain, not a random task page */
     var PAINS = { few: ["site", "reviews", "social"], replies: ["bot"], noshow: ["mail"], lost: ["leads"], posts: ["social"], other: [] };
+    /* a link from the assistant to a page: Back on that page (or the browser's Back) reopens this conversation */
+    function remember(href) { var from = location.hash || "#"; window.vfBotReturn = href && href !== from ? { from: from, to: href } : null; }
+    addEventListener("hashchange", function (e) {
+      var r = window.vfBotReturn; if (!r) return;
+      var was = "#" + (String(e.oldURL).split("#")[1] || "");
+      if (location.hash === r.from && was === r.to) { window.vfBotReturn = null; if (!docked) setTimeout(open, 60); } /* the voice card stays on its own */
+      else if (location.hash !== r.to && !/^#contact/.test(location.hash)) window.vfBotReturn = null;
+    });
     function pain(id) {
+      /* the reasons stay on screen: another tap swaps the answer, so a visitor can look around freely */
+      $$(".pain-ans", log).forEach(function (x) { x.remove(); });
+      var mark = log.lastChild;
+      $$(".bot__chips .bot__go", log).forEach(function (x) { x.classList.toggle("is-on", x.dataset.pain === id); x.setAttribute("aria-pressed", String(x.dataset.pain === id)); });
       var n = ctxNiche && F.niches[ctxNiche] ? ctxNiche : null, text = t("bot.a." + id);
       var b = sayK("bot.a." + id);
       hist.push({ role: "user", content: t("bot.p." + id) }); hist.push({ role: "assistant", content: text });
@@ -1201,19 +1239,22 @@
       if (PAINS[id][0]) priceLine(PAINS[id][0]);
       speak(text);
       if (id === "other") { if (SR || !rtOff) setTimeout(function () { if (!box.hidden && !hot) listen(); }, 400); else inp.focus(); }
+      for (var x = mark ? mark.nextSibling : log.firstChild; x; x = x.nextSibling) x.classList.add("pain-ans");
+      log.scrollTop = log.scrollHeight;
       return b;
     }
     function chips() {
+      if (answered && $(".bot__chips .is-on", log)) return; /* a reason is picked: the row stays where it is, lit */
       $$(".bot__chips", log).forEach(function (x) { x.remove(); });
       if (/^#\/firm/.test(location.hash)) return;
       var w = document.createElement("div"); w.className = "bot__chips";
       Object.keys(PAINS).forEach(function (id) {
         var a = document.createElement("button"); a.type = "button"; a.className = "bot__go"; a.innerHTML = "<span></span>" + '<svg class="ico"><use href="#i-arrow" /></svg>';
-        a._re = function () { a.firstChild.textContent = t("bot.p." + id); }; a._re();
+        a._re = function () { a.firstChild.textContent = t("bot.p." + id); }; a._re(); a.dataset.pain = id; a.setAttribute("aria-pressed", "false");
         a.addEventListener("click", function () {
           answered = true; voiceMode = false; hush(); if (rt) endLive();
-          $$(".bot__chips", log).forEach(function (x) { x.remove(); });
-          say("u", t("bot.p." + id)); pain(id);
+          /* the chosen reason is lit on the row itself, no echo bubble; the answer goes below the row */
+          pain(id);
         });
         w.appendChild(a);
       });
@@ -1361,6 +1402,7 @@
       var a = e.target.closest("a"); if (!a) return;
       /* a draft button or a link: the text chat handles drafts; plain links go and the talk goes on */
       if (!a.getAttribute("href") || a.getAttribute("href") === "#") { e.preventDefault(); toText(); }
+      else remember(a.getAttribute("href"));
     });
     function startDock() { docked = true; dock.hidden = false; document.documentElement.classList.add("voice-dock"); masc("dock", true); dockText(); dockSync(); fab.setAttribute("aria-expanded", "true"); if (!hot) listen(); }
     function endDock() { if (!docked) return; docked = false; dock.hidden = true; document.documentElement.classList.remove("voice-dock"); masc("dock", false); voiceMode = false; hush(); stopMic(); masc("prop", ""); if (box.hidden) fab.setAttribute("aria-expanded", "false"); }

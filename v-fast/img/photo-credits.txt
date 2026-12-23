@@ -1,0 +1,16 @@
+Photos in the post mock-ups of the service pages (img/post-*.webp), from Wikimedia Commons,
+cropped to 4:3, resized and recompressed (the "before" half also darkens and greys them on the page).
+Adapted CC BY-SA photos are shared under the same licence.
+
+post-salon-social.webp    "Red nail polish (4149676692).jpg", Kate Brady, CC BY 2.0
+post-salon-content.webp   "French Manicure with Glitter nail art on ring finger.jpg", Theknowhau, CC BY-SA 4.0
+post-cafe-social.webp     "Pumpkin soup whit sour cream and pumpkin oil.jpg", MOs810, CC BY-SA 4.0
+post-cafe-content.webp    "Shakshuka by Calliopejen1.jpg", Calliopejen1, CC BY-SA 3.0
+post-shop-social.webp     "Shanklin Scarves (9874552324).jpg", Garry Knight, CC BY 2.0
+post-shop-content.webp    "Dog sleeping on dog bed.jpg", Nicole Qowens, CC BY-SA 4.0
+post-fitness-social.webp  "Woman doing squat workout in gym with barbell, back view.jpg", Nenad Stojkovic, CC BY 2.0
+post-fitness-content.webp "Strength training (Unsplash).jpg", Scott Webb, CC0
+post-other-social.webp    "King Arthur Baking Company store Norwich.jpg", Kenneth C. Zirkel, CC BY-SA 4.0
+post-other-content.webp   "襟巻き (4397662290).jpg", anna Hanks, CC BY 2.0
+
+Each file: https://commons.wikimedia.org/wiki/File:<file name above>
