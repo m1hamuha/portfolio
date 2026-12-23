@@ -2557,6 +2557,23 @@ html.at-home, html.at-home body { height: auto; overflow: visible; overflow-x: c
   #contact .msgs .btn--ghost { grid-column: 1 / -1; order: 3; min-height: 2.75rem; border: 0; background: none; box-shadow: none; color: var(--accent); font-weight: 600; justify-content: flex-start; padding: 0; }
 }
 
+/* phone, home screen: the orb fills the empty bottom of the first screen (big, centred, still the assistant button).
+   mascot.js measures the free band under the business list and sets the class and --orb-d (ball size) and --orb-b (gap
+   to the screen bottom) so the ball and its glow fit inside the band; with no room it stays the small corner orb.
+   Not while the stage or the voice card is open: those place it themselves. */
+@media (max-width: 760px) {
+  html.orb-big:not(.masc-stage):not(.voice-dock) .bot-fab.masc {
+    width: var(--orb-d); height: var(--orb-d);
+    right: auto; left: 50%; margin-left: calc(var(--orb-d) / -2);
+    bottom: var(--orb-b);
+  }
+  html.orb-big:not(.masc-stage):not(.voice-dock) .bot-fab.masc:hover { transform: none; } /* a bigger ball would push its glow onto the buttons */
+}
+/* the orb pops in at its new place when it switches between the big and the corner size (mascot.js adds .is-in) */
+.masc.is-in .masc__gl { animation: masc-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes masc-in { from { opacity: 0; transform: scale(0.55); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .masc.is-in .masc__gl { animation: none; } }
+
 /* assistant: the picked reason stays lit in its row; another tap swaps the answer below */
 .bot__chips .bot__go.is-on { background: var(--accent) !important; color: var(--on) !important; }
 .bot__chips .bot__go.is-on .ico { color: var(--on); }
