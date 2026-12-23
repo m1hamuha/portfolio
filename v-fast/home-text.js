@@ -68,6 +68,8 @@ const TR = {
 "Назад":["Back","Zurück","Назад"],
 "Назад к разговору":["Back to the talk","Zurück zum Gespräch","Назад до розмови"],
 "Ответы, запись, отзывы и сайт для малого бизнеса":["Replies, bookings, reviews and websites for small businesses","Antworten, Termine, Bewertungen und Websites für kleine Betriebe","Відповіді, запис, відгуки та сайт для малого бізнесу"],
+// paying and writing
+"Написать в Telegram":["Write in Telegram","In Telegram schreiben","Написати в Telegram"],"Оплатить через PayPal":["Pay with PayPal","Mit PayPal zahlen","Оплатити через PayPal"],"PayPal, банковский перевод, наличные или крипто.":["PayPal, bank transfer, cash or crypto.","PayPal, Überweisung, bar oder Krypto.","PayPal, банківський переказ, готівка або крипта."],"Платите после того, как мы договоримся о деталях.":["You pay after we have agreed on the details.","Sie zahlen, nachdem wir alles besprochen haben.","Платите після того, як ми домовимося про деталі."],"Здравствуйте! Хочу обсудить задачу.":["Hello! I would like to discuss a task.","Guten Tag! Ich möchte eine Aufgabe besprechen.","Вітаю! Хочу обговорити завдання."],
 // examples to try
 "Попробовать":["Try it","Ausprobieren","Спробувати"],
 "Имена и суммы придуманы для примера.":["Names and amounts are made up for the example.","Namen und Beträge sind für das Beispiel erfunden.","Імена та суми вигадані для прикладу."],
