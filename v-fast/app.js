@@ -1240,7 +1240,13 @@
       speak(text);
       if (id === "other") { if (SR || !rtOff) setTimeout(function () { if (!box.hidden && !hot) listen(); }, 400); else inp.focus(); }
       for (var x = mark ? mark.nextSibling : log.firstChild; x; x = x.nextSibling) x.classList.add("pain-ans");
-      log.scrollTop = log.scrollHeight;
+      /* once a reason is picked the reasons fold into one slim row that stays on top of the answer, so another one is a tap away */
+      var row = $(".bot__chips", log);
+      if (row && row.querySelector(".is-on")) {
+        row.classList.add("is-picked");
+        var on = row.querySelector(".is-on"); if (on) { row.scrollLeft = 0; row.scrollLeft = Math.max(0, on.getBoundingClientRect().left - row.getBoundingClientRect().left - 16); }
+        log.scrollTop = 0; log.scrollTop = Math.max(0, row.getBoundingClientRect().top - log.getBoundingClientRect().top - 22);
+      } else log.scrollTop = log.scrollHeight;
       return b;
     }
     function chips() {

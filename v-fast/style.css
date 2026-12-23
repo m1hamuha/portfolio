@@ -2585,3 +2585,16 @@ html.at-home, html.at-home body { height: auto; overflow: visible; overflow-x: c
 #ph .mk-photo.old img { filter: grayscale(0.85) brightness(0.45) contrast(0.9) blur(0.6px); transform: scale(1.03); }
 #ph .mk-date { position: absolute; left: 0.55rem; bottom: 0.55rem; padding: 0.2rem 0.55rem; border-radius: 999px; background: rgba(12, 12, 11, 0.82); color: #d8d8d2; font-size: max(13px, 0.8rem); font-weight: 600; }
 #ph .mk-credit { position: absolute; right: 0.4rem; bottom: 0.3rem; font-size: 9px; line-height: 1; color: rgba(255, 255, 255, 0.6); text-shadow: 0 0 3px #000; pointer-events: none; }
+
+/* stage: the conversation scrolls only in the band under the orb, so the orb never sits on a question, a reason or an answer
+   (misha, 23.12.2026: «шар перекрывает элементы»). The close row floats in the corner, out of the flow. */
+html.masc-stage { --orb-r: 3.25rem; }
+html.masc-stage .bot__head { position: absolute; top: 0; right: max(1rem, calc(50vw - 17rem)); left: max(1rem, calc(50vw - 17rem)); z-index: 2; }
+html.masc-stage .bot__log { flex: 1 1 auto; min-height: 0; margin-top: calc(var(--stage-y) + var(--orb-r) + 0.9rem); padding-top: 0.9rem;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 0.9rem); mask-image: linear-gradient(to bottom, transparent 0, #000 0.9rem); }
+@media (min-width: 761px) { html.masc-stage { --orb-r: 4rem; } html.masc-stage .bot__log { padding-top: 1rem; } }
+/* reasons after a pick: one slim row of pills that scrolls sideways, the picked one lit */
+#botLog .bot__chips.is-picked { display: flex; flex: none; flex-wrap: nowrap; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; padding: 0.1rem 0; -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+#botLog .bot__chips.is-picked::-webkit-scrollbar { display: none; }
+#botLog .bot__chips.is-picked .bot__go { flex: none; padding: 0.45rem 0.8rem; border-radius: 999px; font-size: 0.85rem; white-space: nowrap; border-width: 1px; }
+#botLog .bot__chips.is-picked .bot__go .ico { display: none; }
