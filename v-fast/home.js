@@ -185,6 +185,7 @@ const el = (tag, cls, text, on) => { const e = document.createElement(tag); if (
 const priceOf = (id) => euro(SV[id][1]) + (SV[id][2] ? " " + L(SV[id][2]) : "");
 const hrefOf = (id, niche) => { const n = OFFER[niche]?.includes(id) ? niche : Object.keys(OFFER).reverse().find((k) => OFFER[k].includes(id)); return `for/${n}/${id}`; };
 const mailTo = (text) => `https://t.me/onomamichail?text=${encodeURIComponent(text)}`;
+const PAYPAL = "https://paypal.me/automationKostin", waTo = (text) => `https://wa.me/491709094298?text=${encodeURIComponent(text)}`;
 const out = (a, href) => { a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; };
 const own = () => self.speechSynthesis?.getVoices().find((x) => x.lang.toLowerCase().startsWith(lang)); // the browser's own voice, used when live voice is off
 const ASK = "Что сейчас больше всего мешает вашему бизнесу?";
@@ -214,7 +215,9 @@ async function send(text, aloud = false) {
   try {
     const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, signal: mine.signal, body: JSON.stringify({ lang, messages: context() }) }); if (!r.ok) throw new Error(r.status);
     const j = await r.json(); if (me !== turn) return; if (typeof j?.reply !== "string" || !j.reply.trim() || j.reply.startsWith("[object ")) return local();
-    answer({ you: text, say: j.reply.trim(), ...picked(j) });
+    // a model sometimes answers with a bare service id: show the service's own words instead
+    const p = picked(j), words = j.reply.trim().replace(/['"`«](\w+)['"`»]/g, (m, k) => (Object.hasOwn(SV, k) ? `«${L(SV[k][0])}»` : m)), bare = p.ids[0] && words.split(/\s+/).length < 4;
+    answer({ you: text, ...(bare ? { say: SVC[p.ids[0]][0], key: true } : { say: words }), ...p });
   } catch { if (me === turn) local(); } finally { clearTimeout(to); }
 }
 const picked = (j) => ({ ids: Object.hasOwn(SV, j?.service || "") ? [j.service] : [], niche: Object.hasOwn(OFFER, j?.niche || "") ? j.niche : "", draft: typeof j?.draft === "string" ? j.draft.replace(/[–—]/g, "-").slice(0, 800) : "" });
@@ -382,8 +385,11 @@ function drawPage() {
   if (n === "try") { b.className = "one"; return tryPage(b, id); }
   if (!v) { const ul = el("ul", "", ""); OFFER[n].forEach((k) => { const li = el("li", "", ""), a = el("button", "", "", () => to(`for/${n}/${k}`)); a.style.setProperty("--c", SVC[k][3]); a.style.setProperty("--t", SVC[k][4]); a.append(el("span", "", L(SV[k][0])), el("b", "", priceOf(k))); li.append(a); ul.append(li); }); b.append(el("h2", "", L(NICHE[n])), ul); return; }
   const left = el("div", "s-text", ""), row = el("div", "s-row", ""), dl = el("dl", "", ""), art = el("button", "s-art", "", () => art.classList.toggle("off")); art.setAttribute("aria-label", L("Было и стало"));
-  const talkTo = out(el("a", "btn k", L("Написать Михаилу")), mailTo(L("Здравствуйте! Меня интересует: ") + L(SV[id][0]))); row.append(el("b", "", priceOf(id)), talkTo); if (TRY[id]) row.append(el("button", "btn o", L("Попробовать"), () => to("try/" + id)));
+  const about = `${L("Здравствуйте! Меня интересует: ")}${L(SV[id][0])}, ${L(NICHE[n])}`; row.append(el("b", "", priceOf(id)), out(el("a", "btn k", L("Написать в Telegram")), mailTo(about)), out(el("a", "btn o", "WhatsApp"), waTo(about))); if (TRY[id]) row.append(el("button", "btn o", L("Попробовать"), () => to("try/" + id)));
   [["От вас", v[1]], ["Вы получите", v[2]], ["Оплата", "Половина до начала, вторая после. Не понравится результат, верну деньги."]].forEach(([t, d]) => dl.append(el("dt", "", L(t)), el("dd", "", nb(L(d)))));
+  // PayPal opens with half of the starting price filled in; a price per photo has no fixed half
+  const half = id === "content" ? 0 : SV[id][1] / 2, sum = half % 1 ? half.toFixed(2).replace(".", lang === "en" ? "." : ",") : String(half);
+  dl.lastChild.append(el("span", "pay", nb(L("PayPal, банковский перевод, наличные или крипто."))), out(el("a", "btn o", L("Оплатить через PayPal") + (half ? ` ${cash(sum)}` : "")), half ? `${PAYPAL}/${half.toFixed(2)}EUR` : PAYPAL), el("span", "pay", nb(L("Платите после того, как мы договоримся о деталях."))));
   left.append(el("h2", "", nb(L(SV[id][0]))), el("p", "", nb(L(v[0]))), row, dl); b.append(left, art); art.classList.add("off");
   const by = (id === "social" || id === "content") && CREDIT[`${n}-${id}`]; if (by) left.append(el("small", "", `${L("Фото")}: ${by}. ${L("Кадр обрезан.")}`));
   (id === "social" || id === "content" ? nichePair(n, id) : pair(v[5])).then((two) => { if (b.contains(art)) { art.replaceChildren(...two); setTimeout(() => art.classList.remove("off"), 700); } });
@@ -426,6 +432,7 @@ function speakLang(l, first) {
   document.querySelectorAll("[data-aria]").forEach((e) => e.setAttribute("aria-label", L(e.dataset.aria)));
   document.querySelectorAll("[data-e]").forEach((e) => { e.textContent = euro(e.dataset.e); });
   document.querySelectorAll("[data-l]").forEach((e) => { e.href = "#/" + e.dataset.l; });
+  document.querySelectorAll("[data-hello]").forEach((e) => { e.href = (e.dataset.hello === "wa" ? waTo : mailTo)(L("Здравствуйте! Хочу обсудить задачу.")); });
   document.querySelectorAll("[data-lang]").forEach((e) => e.setAttribute("aria-pressed", e.dataset.lang === l)); $("#lang").value = l; tIn.placeholder = lang === "ru" ? "Что мешает?" : L("Расскажите, что мешает");
   $("#m-btn").textContent = L(root.classList.contains("menu") ? "Закрыть" : "Меню"); soundLabel(); mode(talk.mode); paint(); if (pages.length) drawPage(); named(); if (!first) { hist = []; self.repaintWall?.(); measure(); }
 }
